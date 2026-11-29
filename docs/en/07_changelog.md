@@ -614,18 +614,49 @@ project).
 
 ## Open points (TODO)
 
-- **Listing in the official HACS default store:** in preparation (Andreas
-  decided on it 2026-10-29). Done: validation workflow
-  `.github/workflows/validate.yml` (`hacs/action` + `hassfest`), GitHub
-  description/topics, releases, brand images in the `brand/` folder (a
-  separate PR against `home-assistant/brands` is no longer needed for that).
-  **PR submitted (2026-10-29):** https://github.com/hacs/default/pull/12952
-  (entry in the file `integration`, sorted alphabetically, preliminary checks
-  Sorted/JSON schema/Preflight green). Open: review by the HACS maintainers
-  (turnaround not predictable), answer any questions there, leave the PR
-  unchanged until then. Release v0.10.1 was created specifically after the
-  first green workflow run (checklist item of the PR template).
-- **Relay counters/balance** (`STATUS_FLAGS.HEATER_1_RELAY` etc.) not yet
-  mapped as individual sensors — free-text parsing deliberately deferred.
-- **Grid-lock (`128`) / direct heater-step paths (`0`–`19`):** not mapped
-  as separate entities, only the regular target heater step.
+As of 2026-11-29.
+
+**Done:** listing in the HACS default catalog (hacs/default#12952, merged
+2026-11-02); docs and images moved out of the integration folder (v0.15.1);
+docs switched to the Marketplace (v0.15.2).
+
+**Still to do (Andreas):**
+
+- **Forum:** replace the first post with the text from
+  [14_community.md](14_community.md) (upload the new images), then post the short
+  follow-up reply.
+- **GitHub description:** the *About* box still says "…Home Assistent AddOn",
+  change it to "integration".
+- **Push:** the local commit with the ASKOMA note in the README and the "Tested"
+  section is not yet on GitLab/GitHub.
+- **Token** `/root/.ha_token` (for `dashboard/preview.py`): delete it in Home
+  Assistant once the dashboard adjustments are finished.
+
+**Open questions / ideas:**
+
+- **Restart and permanent heartbeat:** after a Home Assistant restart the
+  integration no longer knows the last set value. Without a link it only sends
+  again once someone sets a value; a value set by hand expires on the device
+  after 60 s. Check whether the last value should be restored.
+- **Link (feed-in value/load setpoint) in operation:** watch it over a longer
+  time with a real meter on the test heating element (192.168.20.54).
+- **Monitoring:** blocks heater step, load setpoint, feed-in value and emergency
+  mode, not the installer settings (temperature functions). Decide whether that
+  stays.
+- **Dashboard:** tablet view and the second device view not looked at yet; texts
+  like "vor 18 seconds" and "none (current 18 °C)" come in English from Home
+  Assistant or the device.
+- **Test the install path:** try the real route via the Marketplace once on a
+  separate Home Assistant (here the integration is a symlink, do not click
+  *Install* there).
+- **Test rule:** tests only on the test heating element 192.168.20.54; the real
+  heating element (192.168.1.201) is set to monitoring and is not touched. The
+  entries of 29.11. in this changelog and in the API reference still name both
+  addresses, possibly shorten to "checked on the test device".
+
+**Deferred:**
+
+- **Relay counters/balance** (`STATUS_FLAGS.HEATER_1_RELAY` etc.) not yet mapped
+  as individual sensors — free-text parsing deliberately postponed.
+- **Lockout (`128`) / direct heater-step paths (`0`–`19`):** not mapped as own
+  entities, only the regular target heater step.

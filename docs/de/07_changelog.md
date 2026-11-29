@@ -617,17 +617,47 @@ kurz auf dieses Projekt).
 
 ## Offene Punkte (ToDo)
 
-- **Aufnahme in den offiziellen HACS-Standard-Store:** in Vorbereitung
-  (Andreas hat sich 2026-10-29 dafür entschieden). Erledigt: Validierungs-
-  Workflow `.github/workflows/validate.yml` (`hacs/action` + `hassfest`),
-  GitHub-Beschreibung/Topics, Releases, Marken-Bilder im Ordner `brand/`
-  (eine separate PR bei `home-assistant/brands` ist dafür nicht mehr nötig).
-  **PR eingereicht (2026-10-29):** https://github.com/hacs/default/pull/12952
-  (Eintrag in der Datei `integration`, alphabetisch einsortiert, Vorab-Checks
-  Sorted/JSON-Schema/Preflight grün). Offen: Review der HACS-Maintainer
-  (Dauer nicht planbar), auf Rückfragen dort antworten, die PR bis dahin
-  nicht mehr ändern. Release v0.10.1 wurde eigens nach dem ersten grünen
-  Workflow-Lauf erstellt (Checklisten-Punkt der PR-Vorlage).
+Stand 2026-11-29.
+
+**Erledigt:** Aufnahme in den HACS-Standard-Katalog (hacs/default#12952, gemergt
+2026-11-02); Doku und Bilder aus dem Integrationsordner verschoben (v0.15.1);
+Doku auf den Marketplace umgestellt (v0.15.2).
+
+**Noch zu tun (Andreas):**
+
+- **Forum:** den ersten Beitrag mit dem Text aus [14_community.md](14_community.md)
+  ersetzen (neue Bilder hochladen) und danach kurz antworten (Nachtrag).
+- **GitHub-Beschreibung:** im Kasten *About* noch "…Home Assistent AddOn", auf
+  "Integration" ändern.
+- **Push:** der lokale Commit mit dem ASKOMA-Hinweis im README und dem Abschnitt
+  "Getestet" ist noch nicht auf GitLab/GitHub.
+- **Token** `/root/.ha_token` (für `dashboard/preview.py`) in Home Assistant
+  löschen, sobald die Dashboard-Anpassungen abgeschlossen sind.
+
+**Offene Fragen / Ideen:**
+
+- **Neustart und Dauer-Heartbeat:** Nach einem Neustart von Home Assistant kennt die
+  Integration den zuletzt gesetzten Wert nicht mehr. Ohne Verknüpfung sendet sie
+  erst wieder, wenn jemand einen Wert setzt; ein von Hand gesetzter Wert verfällt am
+  Gerät nach 60 s. Prüfen, ob der letzte Wert wiederhergestellt werden soll.
+- **Verknüpfung (Einspeisewert/Leistungsvorgabe) im Betrieb:** mit einem echten
+  Zähler am Test-Heizstab (192.168.20.54) über längere Zeit beobachten.
+- **Monitoring:** sperrt Heizstufe, Leistungsvorgabe, Einspeisewert und Notbetrieb,
+  nicht die Installer-Einstellungen (Temperatur-Funktionen). Entscheiden, ob das so
+  bleibt.
+- **Dashboard:** Tablet-Ansicht und die zweite Geräteansicht noch nicht
+  angesehen; Texte wie "vor 18 seconds" und "none (current 18 °C)" kommen
+  englisch aus Home Assistant bzw. dem Gerät.
+- **Installationsweg testen:** den echten Weg über den Marketplace einmal auf
+  einem getrennten Home Assistant ausprobieren (hier ist die Integration ein
+  Symlink, dort nicht auf *Installieren* klicken).
+- **Testregel:** Tests nur am Test-Heizstab 192.168.20.54; der echte Heizstab
+  (192.168.1.201) steht auf Monitoring und wird nicht angefasst. Die
+  Einträge vom 29.11. in diesem Changelog und in der API-Referenz nennen noch
+  beide Adressen, ggf. auf "am Testgerät geprüft" kürzen.
+
+**Zurückgestellt:**
+
 - **Relais-Zähler/Saldo** (`STATUS_FLAGS.HEATER_1_RELAY` etc.) noch nicht als
   einzelne Sensoren abgebildet — Freitext-Parsing bewusst auf später verschoben.
 - **EW-Sperre (`128`) / direkte Heizstufen-Pfade (`0`–`19`):** nicht als eigene
