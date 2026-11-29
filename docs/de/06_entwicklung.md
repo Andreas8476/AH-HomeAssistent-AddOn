@@ -51,6 +51,18 @@ ist und welche Felder es aktuell liefert — nützlich, um `value_fn`/Pfade in
 `sensor.py`/`binary_sensor.py` gegen echte Daten abzugleichen, bevor man einen
 HA-Neustart macht.
 
+## Dashboard visuell prüfen
+
+`dashboard/preview.py` macht mit einem headless Chromium Screenshots der
+Dashboard-Ansichten für Desktop, Tablet und Smartphone (Details in
+[11_dashboard.md](11_dashboard.md)). Dafür ein langlebiges Zugangstoken
+anlegen (Profil → Sicherheit), außerhalb des Repos ablegen und mit
+`--token-file` übergeben. Auf dem Alpine-Host: `apk add chromium nodejs
+font-noto-emoji`, `pip install playwright`, `PLAYWRIGHT_NODEJS_PATH=$(which
+node)`. Die Screenshots in `docs/product_pics/` stammen aus solchen Läufen
+(Seitenleiste zugeschnitten, mit Pillow auf 256 Farben verkleinert, damit das
+Repo klein bleibt).
+
 ## Zwei Git-Remotes: GitLab (`origin`) + GitHub (`github`)
 
 ```sh

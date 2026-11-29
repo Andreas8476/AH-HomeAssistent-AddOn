@@ -13,7 +13,9 @@ Wechselrichter-Leistungssensors widerspiegeln (negativ = Überschuss, positiv
 Zwei Wege dafür: die **eingebaute Verknüpfung** direkt in den Integrations-
 Einstellungen (empfohlen für den Standardfall), oder eine mitgelieferte
 **Home-Assistant-Blueprint** für alle, die eigene Bedingungen/Filter
-brauchen. Das eingebaute Keep-Alive (siehe
+brauchen. Die Verknüpfung wirkt nur in der Betriebsart **Energiemanager** (Standard);
+in *Monitoring* und *Manuell* ruht sie, die gewählte Quelle bleibt gespeichert
+(siehe [12_bedienung.md](12_bedienung.md)). Das eingebaute Keep-Alive (siehe
 [02_api-referenz.md](02_api-referenz.md)) sorgt in beiden Fällen automatisch
 dafür, dass der zuletzt übertragene Wert nicht wegen des 60s-Verfalls
 verloren geht, auch wenn die Quelle mal länger nicht aktualisiert.

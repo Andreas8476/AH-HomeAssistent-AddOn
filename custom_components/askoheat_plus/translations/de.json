@@ -280,7 +280,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "ASKOHEAT+ Verknüpfungen",
+        "title": "ASKOHEAT+ Betriebsart & Verknüpfungen",
         "description": "Optional: Einspeisewert und/oder Leistungsvorgabe automatisch aus einer anderen Entity übernehmen (z.B. einem Zähler-/Wechselrichter-Sensor). Leer lassen für rein manuelle Steuerung. Die Verknüpfungen wirken nur in der Betriebsart Energiemanager.",
         "data": {
           "feedin_source_entity_id": "Einspeisewert automatisch aus",

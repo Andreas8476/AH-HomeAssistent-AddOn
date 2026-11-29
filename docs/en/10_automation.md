@@ -13,7 +13,9 @@ grid/inverter power sensor (negative = surplus, positive = draw — see
 Two ways to do this: the **built-in link** directly in the integration's
 settings (recommended for the standard case), or a bundled **Home
 Assistant blueprint** for anyone who needs custom conditions/filters.
-Either way, the built-in keep-alive (see
+The link only works in the **energy manager** operating mode (default); in
+*monitoring* and *manual* it is idle, the chosen source stays stored (see
+[12_usage.md](12_usage.md)). Either way, the built-in keep-alive (see
 [02_api-reference.md](02_api-reference.md)) automatically ensures the
 last-transmitted value isn't lost to the 60s revert, even if the source
 doesn't update for a while.

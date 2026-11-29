@@ -75,7 +75,10 @@ setzen ihn beim Ändern per HTTP PUT mit JSON auf `/set` (Rückfall auf die in
 bei älterer Firmware). **Keep-Alive eingebaut:** solange der
 gesetzte Wert `≠ 0` ist, wird er automatisch alle 15s erneut gesendet, damit
 er nicht dem geräteseitigen 60s-Verfall zum Opfer fällt — kein manuelles
-Nachsetzen nötig. Bei `0` stoppt das Keep-Alive automatisch.
+Nachsetzen nötig. Bei `0` stoppt das Keep-Alive, außer in der Betriebsart
+**Energiemanager**: dort wird auch `0` weitergesendet; im **Monitoring** wird
+gar nicht geschrieben (siehe [02_api-referenz.md](02_api-referenz.md),
+Abschnitt "Betriebsart").
 
 | Key | Name (DE) | Command-Endpunkt | Bereich | Einheit |
 |---|---|---|---|---|

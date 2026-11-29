@@ -88,16 +88,16 @@ flowchart LR
 | Datei | Verantwortung |
 |---|---|
 | `const.py` | Domain, Default-Werte, Endpunkt-Namen, JSON-Pfad-Konstanten, Options-Flow-Schlüssel |
-| `api.py` | `AskoheatApiClient` — reines HTTP/JSON, kein HA-Wissen: GET-Endpunkte, Inline-Commands, `POST /server1/` (`async_write_wizard`, mit einmaligem Retry bei "Server disconnected"). Hilfsfunktionen `get_path`, `extract_number`, `parse_active` |
+| `api.py` | `AskoheatApiClient` — reines HTTP/JSON, kein HA-Wissen: GET-Endpunkte, `PUT /set` mit JSON (`async_set_input`, Rückfall auf Inline-Commands), `POST /server1/` (`async_write_wizard`, mit einmaligem Retry bei "Server disconnected"). Hilfsfunktionen `get_path`, `extract_number`, `parse_active` |
 | `coordinator.py` | `AskoheatDataUpdateCoordinator` — pollt `gethome.json` regelmäßig, lädt Sekundär-Endpunkte beim Start und auf Anforderung (`async_reload_secondary`), schreibt Bits gemeinsam genutzter Register per Read-Modify-Write (`async_write_wizard_flags`), baut `DeviceInfo` |
 | `entity.py` | `AskoheatEntity` — gemeinsame Basisklasse (unique_id, device_info) |
-| `config_flow.py` | UI-Setup (Host/Port/Intervall, Verbindungstest, `unique_id` = `DEVICEID`), Neu-Konfigurieren und Options-Flow für die Verknüpfung |
-| `link.py` | Verknüpft optionale Quell-Entities (Options) mit den `number`-Entities Einspeisewert/Leistungsvorgabe über State-Listener und `number.set_value` |
+| `config_flow.py` | UI-Setup (Host/Port/Intervall, Verbindungstest, `unique_id` = `DEVICEID`), Neu-Konfigurieren und Options-Flow für Verknüpfung und Betriebsart |
+| `link.py` | Verknüpft optionale Quell-Entities (Options) mit den `number`-Entities Einspeisewert/Leistungsvorgabe über State-Listener und `number.set_value`; nur in der Betriebsart Energiemanager |
 | `sensor.py` / `binary_sensor.py` | Deklarative Entity-Beschreibungen (`AskoheatSensorEntityDescription` mit `value_fn` + `source`) |
-| `number.py` | Steuerbare Werte: `SET_INPUTS.*` über Inline-Commands (mit Keep-Alive) sowie Installer-Einstellungen/Temperaturen über `POST /server1/` |
+| `number.py` | Steuerbare Werte: `SET_INPUTS.*` per PUT JSON (Rückfall Inline-Commands, mit Keep-Alive; im Monitoring gesperrt) sowie Installer-Einstellungen/Temperaturen über `POST /server1/` |
 | `time.py` | Installer-Zeitfenster (Stunde/Minute-Felder als ein `time`-Wert) über `POST /server1/` |
-| `switch.py` | Notbetrieb (parameterlose Befehle, kein Keep-Alive) sowie die "Aktiviert"-Schalter der Temperatur-Funktionen (einzelne Bits eines Registers) |
-| `select.py` | Fühler-Auswahl und Legionellen-Intervall (Bit-Gruppen eines Registers) sowie die Quellen-Auswahl für Einspeisewert/Leistungsvorgabe (schreibt die Options des Config-Entry) |
+| `switch.py` | Notbetrieb (parameterlose Befehle, kein Keep-Alive, im Monitoring gesperrt) sowie die "Aktiviert"-Schalter der Temperatur-Funktionen (einzelne Bits eines Registers) |
+| `select.py` | Fühler-Auswahl und Legionellen-Intervall (Bit-Gruppen eines Registers) sowie die Quellen-Auswahl für Einspeisewert/Leistungsvorgabe sowie die **Betriebsart** (schreiben die Options des Config-Entry) |
 | `button.py` | "Einstellungen neu laden" |
 | `__init__.py` | `async_setup_entry`/`async_unload_entry`, verdrahtet Client → Coordinator → `entry.runtime_data` → Plattformen → Verknüpfungen, lädt bei Options-Änderung neu |
 

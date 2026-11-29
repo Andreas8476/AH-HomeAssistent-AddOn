@@ -280,7 +280,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "ASKOHEAT+ links",
+        "title": "ASKOHEAT+ operating mode & links",
         "description": "Optional: automatically take the feed-in value and/or load setpoint from another entity (e.g. a meter/inverter sensor). Leave empty for purely manual control. Links only take effect in the Energy manager mode.",
         "data": {
           "feedin_source_entity_id": "Feed-in value automatically from",

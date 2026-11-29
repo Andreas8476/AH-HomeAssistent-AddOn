@@ -30,8 +30,11 @@ The project was deliberately built in steps, all of them are implemented:
 1. **Phase 1 — reading:** sensors/binary sensors for the device's current
    state (heater step, power, temperature, status, errors).
 2. **Phase 2 — writing:** set heater step, load setpoint and feed-in value
-   via the manufacturer-documented inline commands, as `number` entities
-   (with keep-alive), plus the emergency-mode switch.
+   via HTTP PUT with JSON (since v0.11.0; falling back to the manufacturer-
+   documented inline commands on older firmware), as `number` entities with
+   keep-alive, plus the emergency-mode switch. Since v0.14.0 the **operating
+   mode** (monitoring, manual, energy manager) defines how far Home Assistant
+   controls.
 3. **Phase 3 — dashboard:** a dedicated Lovelace dashboard with Andreas'
    Askoma renders as the background and live values as an overlay.
 4. **Phase 4 — installer settings:** writable `number`/`time` entities for
@@ -54,7 +57,9 @@ Current version: **0.15.1** (see [CHANGELOG.md](../../CHANGELOG.md)).
 - [x] Reading: sensor/binary sensor entities, config flow via the UI, polling
       of `gethome.json`, secondary endpoints at startup and via button.
 - [x] Controlling: `number` entities (target heater step, load setpoint,
-      feed-in value) with keep-alive against the 60s expiry, emergency-mode
+      feed-in value) via HTTP PUT JSON with keep-alive (every 15 s) against the
+      60s expiry, operating mode (monitoring / manual / energy manager),
+      "control connection" sensor, emergency-mode
       switch, linking to a meter/inverter via the options flow, dashboard
       selection or blueprint, see [05_entities.md](05_entities.md) and
       [10_automation.md](10_automation.md).

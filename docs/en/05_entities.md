@@ -71,8 +71,10 @@ it on change via HTTP PUT with JSON on `/set` (falling back to the
 inline-command endpoints documented in
 [02_api-reference.md](02_api-reference.md) on older firmware). **Built-in keep-alive:** as long
 as the set value is `≠ 0`, it's automatically resent every 15s so it doesn't
-fall victim to the device's 60s revert — no manual resending needed. It
-stops automatically at `0`.
+fall victim to the device's 60s revert — no manual resending needed. At `0`
+the keep-alive stops, except in the **energy manager** operating mode, where
+`0` is resent as well; in **monitoring** nothing is written at all (see
+[02_api-reference.md](02_api-reference.md), section "Operating mode").
 
 | Key | Name (EN) | Command endpoint | Range | Unit |
 |---|---|---|---|---|

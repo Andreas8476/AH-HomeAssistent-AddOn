@@ -17,25 +17,32 @@ Home Assistant bedienen.
 
 - **Lesen:** Temperaturen (Sensor 0–4), Heizleistung, Heizstufe, Status und
   Fehler des Geräts.
-- **Steuern:** Heizstufe, Leistungsvorgabe, Einspeisewert und Notbetrieb. Das
-  Gerät setzt gesendete Werte nach etwa 60 Sekunden zurück, die Integration
-  sendet sie deshalb automatisch erneut (Keep-Alive).
+- **Steuern:** Heizstufe, Leistungsvorgabe, Einspeisewert und Notbetrieb,
+  gesendet per HTTP PUT mit JSON. Das Gerät setzt gesendete Werte nach etwa
+  60 Sekunden zurück, die Integration sendet sie deshalb automatisch erneut
+  (Keep-Alive) und das Gerät zeigt dauerhaft „connected“.
+- **Betriebsart wählen:** *Monitoring* (Home Assistant liest nur), *Manuell*
+  (nur deine Werte) oder *Energiemanager* (Home Assistant regelt alles, mit
+  Dauer-Heartbeat). Umschaltbar im Dashboard.
 - **Einspeisewert verknüpfen:** Den Einspeisewert oder die Leistungsvorgabe
   direkt mit einem Zähler- oder Wechselrichter-Sensor verbinden, ohne
   Automation. Die Quelle wählst du im Dashboard oder unter „⋮ → Konfigurieren“.
 - **Temperatur-Funktionen einstellen:** Wärmepumpenanforderung,
   Minimaltemperatur, Niedertarif, Einspeisewert, Leistungsvorgabe, Heizstufe
   und Legionellenschutz, jeweils mit Schalter, Temperatur und Zeitfenster.
-- **Fertiges Dashboard:** mit Bildern des Heizstabs, Live-Werten und
-  Verlaufsgrafen, automatisch für jedes Gerät erzeugt.
+- **Fertiges Dashboard:** mit Statuskacheln, allen Sendebefehlen an einer
+  Stelle, Bildern des Heizstabs, Live-Werten und Verlaufsgrafen,
+  automatisch für jedes Gerät erzeugt. Auch auf dem Smartphone gut bedienbar.
 - **Mehrere Geräte** gleichzeitig, Gerätefamilie (ASKOHEAT 2.0 oder Classic)
   wird automatisch erkannt.
 - **Einstellungen neu laden** per Knopfdruck, wenn etwas direkt in der
   Geräte-Weboberfläche geändert wurde.
 
-<img src="docs/product_pics/HA_AH_Ausschnitt_Dashboard.png" alt="Dashboard mit Heizstab-Bildern, Live-Werten und Verlaufsgrafen">
+<img src="docs/product_pics/HA_AH_Ausschnitt_Dashboard.png" alt="Dashboard mit Statuskacheln, Steuerung, Verlaufsgrafen und Heizstab-Bildern">
 
-<img src="docs/product_pics/HA_AH_Ausschnitt_Einstellungen.png" alt="Geräteseite mit Steuerung, Konfiguration und Diagnose">
+<img src="docs/product_pics/HA_AH_Ausschnitt_Einstellungen.png" alt="Geräteseite mit Betriebsart, Steuerung, Konfiguration und Diagnose">
+
+<img src="docs/product_pics/HA_AH_Dashboard_Smartphone.png" alt="Dashboard auf dem Smartphone" width="320">
 
 ## So funktioniert es
 
@@ -113,14 +120,17 @@ Custom integration for the **ASKOHEAT+ PV heating element by Askoma**. It talks
 to the device **locally, no cloud needed**.
 
 - Read temperatures, heating power, heater step, status and errors
-- Control heater step, load setpoint, feed-in value and emergency mode (with
-  automatic keep-alive)
+- Control heater step, load setpoint, feed-in value and emergency mode via
+  HTTP PUT JSON (with automatic keep-alive, the device shows "connected")
+- Choose the operating mode: *monitoring* (read only), *manual* (only your
+  values) or *energy manager* (Home Assistant controls everything)
 - Link the feed-in value or load setpoint to a meter/inverter sensor, no
   automation needed
 - Configure all temperature functions of the device web UI (heat pump request,
   minimum temperature, low tariff, feed-in value, load setpoint, heater step,
   legionella protection)
-- Ready-made dashboard with images and history graphs, several devices at once
+- Ready-made dashboard (also usable on a smartphone) with status tiles, all
+  send commands in one place, images and history graphs, several devices at once
 
 **Install:** HACS → ⋮ → Custom repositories → add
 `https://github.com/Andreas8476/AH-HomeAssistent-AddOn` as category

@@ -89,15 +89,15 @@ flowchart LR
 | File | Responsibility |
 |---|---|
 | `const.py` | Domain, defaults, endpoint names, JSON path constants, options-flow keys |
-| `api.py` | `AskoheatApiClient` — plain HTTP/JSON, no HA knowledge: GET endpoints, inline commands, `POST /server1/` (`async_write_wizard`, with a single retry on "Server disconnected"). Helpers `get_path`, `extract_number`, `parse_active` |
+| `api.py` | `AskoheatApiClient` — plain HTTP/JSON, no HA knowledge: GET endpoints, `PUT /set` with JSON (`async_set_input`, falling back to inline commands), `POST /server1/` (`async_write_wizard`, with a single retry on "Server disconnected"). Helpers `get_path`, `extract_number`, `parse_active` |
 | `coordinator.py` | `AskoheatDataUpdateCoordinator` — polls `gethome.json` regularly, loads secondary endpoints at startup and on demand (`async_reload_secondary`), writes bits of shared registers via read-modify-write (`async_write_wizard_flags`), builds `DeviceInfo` |
 | `entity.py` | `AskoheatEntity` — common base class (unique_id, device_info) |
 | `config_flow.py` | UI setup (host/port/interval, connection test, `unique_id` = `DEVICEID`), reconfigure and the options flow for the link |
 | `link.py` | Links optional source entities (options) to the feed-in value/load setpoint `number` entities via state listeners and `number.set_value` |
 | `sensor.py` / `binary_sensor.py` | Declarative entity descriptions (`AskoheatSensorEntityDescription` with `value_fn` + `source`) |
-| `number.py` | Controllable values: `SET_INPUTS.*` via inline commands (with keep-alive) and installer settings/temperatures via `POST /server1/` |
+| `number.py` | Controllable values: `SET_INPUTS.*` via PUT JSON (inline-command fallback, with keep-alive; locked in monitoring) and installer settings/temperatures via `POST /server1/` |
 | `time.py` | Installer time windows (hour/minute fields as a single `time` value) via `POST /server1/` |
-| `switch.py` | Emergency mode (parameterless commands, no keep-alive) and the "enabled" switches of the temperature functions (single bits of a register) |
+| `switch.py` | Emergency mode (parameterless commands, no keep-alive, locked in monitoring) and the "enabled" switches of the temperature functions (single bits of a register) |
 | `select.py` | Sensor selection and legionella interval (bit groups of a register) and the source selection for feed-in value/load setpoint (writes the config entry's options) |
 | `button.py` | "Reload settings" |
 | `__init__.py` | `async_setup_entry`/`async_unload_entry`, wires client → coordinator → `entry.runtime_data` → platforms → links, reloads on options change |

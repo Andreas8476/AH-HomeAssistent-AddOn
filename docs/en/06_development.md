@@ -53,6 +53,17 @@ reachable and which fields it currently delivers — useful for matching
 `value_fn`/paths in `sensor.py`/`binary_sensor.py` against real data before
 doing an HA restart.
 
+## Checking the dashboard visually
+
+`dashboard/preview.py` takes screenshots of the dashboard views for desktop,
+tablet and smartphone with a headless Chromium (details in
+[11_dashboard.md](11_dashboard.md)). Create a long-lived access token for it
+(profile → security), keep it outside the repo and pass it with
+`--token-file`. On the Alpine host: `apk add chromium nodejs font-noto-emoji`,
+`pip install playwright`, `PLAYWRIGHT_NODEJS_PATH=$(which node)`. The
+screenshots in `docs/product_pics/` come from such runs (sidebar cropped,
+reduced to 256 colours with Pillow to keep the repo small).
+
 ## Two git remotes: GitLab (`origin`) + GitHub (`github`)
 
 ```sh

@@ -29,8 +29,11 @@ Das Projekt wurde bewusst in Schritten aufgebaut, alle sind umgesetzt:
 1. **Phase 1 — Lesen:** Sensoren/Binary-Sensoren für den aktuellen Zustand
    des Geräts (Heizstufe, Leistung, Temperatur, Status, Fehler).
 2. **Phase 2 — Schreiben:** Heizstufe, Leistungsvorgabe und Einspeisewert
-   setzen — über die vom Hersteller dokumentierten Inline-Commands, als
-   `number`-Entities (mit Keep-Alive), dazu der Notbetrieb-Schalter.
+   setzen — per HTTP PUT mit JSON (ab v0.11.0; Rückfall auf die vom Hersteller
+   dokumentierten Inline-Commands bei älterer Firmware), als `number`-Entities
+   mit Keep-Alive, dazu der Notbetrieb-Schalter. Seit v0.14.0 legt die
+   **Betriebsart** (Monitoring, Manuell, Energiemanager) fest, wie weit
+   Home Assistant steuert.
 3. **Phase 3 — Dashboard:** eigenes Lovelace-Dashboard mit Andreas'
    Askoma-Renderbildern als Hintergrund und Live-Werten als Overlay.
 4. **Phase 4 — Installer-Einstellungen:** schreibbare `number`-/`time`-
@@ -53,7 +56,9 @@ Aktuelle Version: **0.15.1** (siehe [CHANGELOG.md](../../CHANGELOG.md)).
 - [x] Lesen: Sensor-/Binary-Sensor-Entities, Config Flow über die UI, Polling
       von `gethome.json`, Sekundär-Endpunkte beim Start und per Button.
 - [x] Steuern: `number`-Entities (Ziel-Heizstufe, Leistungsvorgabe,
-      Einspeisewert) mit Keep-Alive gegen den 60s-Verfall, Notbetrieb-Schalter,
+      Einspeisewert) per HTTP PUT JSON mit Keep-Alive (alle 15 s) gegen den
+      60s-Verfall, Notbetrieb-Schalter, Betriebsart (Monitoring / Manuell /
+      Energiemanager), Sensor "Steuerverbindung",
       Verknüpfung mit einem Zähler/Wechselrichter über Options-Flow,
       Dashboard-Auswahl oder Blueprint, siehe [05_entities.md](05_entities.md)
       und [10_automatisierung.md](10_automatisierung.md).

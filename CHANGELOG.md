@@ -27,6 +27,12 @@ Ausführlichere, erzählende Projekt-Historie (inkl. Begründungen/Entscheidunge
   Betriebsart-Erklärung zeigt nur die aktive Stufe, die Gesamtübersicht
   klappt auf; Steuerverbindung als volle Kachel (Wert nicht mehr
   abgeschnitten); kürzere Titel der Verlauf-Grafen.
+- Anleitung und Doku (DE/EN) überarbeitet: neue Screenshots (Dashboard,
+  Smartphone, Geräteseite, Dialog "Betriebsart & Verknüpfungen"), Abschnitt
+  zur Betriebsart, PUT-JSON statt Inline-Commands in Überblick und
+  Architektur, README mit Betriebsart und Smartphone-Bild. Die Bilder sind
+  zugeschnitten und komprimiert (`docs/product_pics/` jetzt 640 KB statt 1,9 MB).
+- Der Dialog "Konfigurieren" heißt jetzt "Betriebsart & Verknüpfungen".
 
 ## [0.15.0] - 2026-11-29
 
