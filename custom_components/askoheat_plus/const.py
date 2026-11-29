@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import timedelta
+from typing import Any
 
 DOMAIN = "askoheat_plus"
 MANUFACTURER = "Askoma"
@@ -65,7 +67,7 @@ LOAD_FEEDIN_MAX = 32767
 # Das Gerät setzt einen geschriebenen Wert ~60s nach dem letzten Schreiben
 # automatisch zurück, wenn ihn niemand erneut sendet. Number-Entities senden
 # den letzten Wert in diesem Intervall erneut, solange er ungleich null ist
-# (oder der Dauer-Heartbeat aktiv ist, siehe CONF_HEARTBEAT). Deckt sich mit
+# (oder die Betriebsart "Energiemanager" aktiv ist, siehe CONF_CONTROL_MODE). Deckt sich mit
 # dem herstellerseitig dokumentierten Verhalten, dass ein steuerndes Gerät
 # genau das tun soll — anders als bei der Lese-Abfrage sind regelmäßige
 # erneute Sendungen hier unbedenklich. 15s statt früher 45s, weil das Gerät
@@ -78,15 +80,36 @@ NUMBER_KEEPALIVE_INTERVAL = 15
 CONF_FEEDIN_SOURCE_ENTITY_ID = "feedin_source_entity_id"
 CONF_SETPOINT_SOURCE_ENTITY_ID = "setpoint_source_entity_id"
 
-# Options-Flow: Dauer-Heartbeat. Ist er an, sendet jede Number-Entity ihren
-# zuletzt von HA gesetzten Wert auch bei 0 weiter (statt nur bei ungleich 0).
-# Gedacht für den Betrieb mit Wizard "Home Assistant": HA ist dann der
-# Energiemanager und muss dauerhaft senden, sonst schaltet das Gerät nach
-# COMMUNICATION_TIMEOUT_HEATER_OFF (70s) ab. Standard aus, da 0 auf den
-# gemeinsamen Registern Vorgaben anderer Regler überschreiben würde.
-# Ab v0.13.0 standardmäßig an: Ist am Gerät der PTH-Wizard "Home Assistant"
-# gewählt, ist HA der alleinige Energiemanager. Wer HA nur zum Beobachten
-# nutzt, schaltet ihn mit dem Schalter "Dauer-Heartbeat" (Dashboard) aus.
-# Gesendet wird ohnehin nur, nachdem HA selbst einen Wert gesetzt hat.
-CONF_HEARTBEAT = "heartbeat"
-HEARTBEAT_DEFAULT = True
+# Betriebsart (Option des Config-Entry, Select "control_mode" im Dashboard und
+# Options-Flow). Legt fest, wie weit Home Assistant das Gerät steuert:
+#   monitoring      - HA liest nur. Schreiben der Vorgaben (Heizstufe,
+#                     Leistungsvorgabe, Einspeisewert) und des Notbetriebs wird
+#                     abgelehnt, Verknüpfungen ruhen, kein Keep-Alive. Ein
+#                     anderer Regler (z.B. per Modbus) steuert ungestört.
+#   manual          - HA sendet nur, was der Nutzer selbst setzt: Werte
+#                     ungleich 0 werden per Keep-Alive gehalten (sonst
+#                     verfallen sie nach 60s), 0 wird nicht weitergesendet.
+#                     Verknüpfungen ruhen, nichts wird automatisch geändert.
+#   energy_manager  - HA ist der alleinige Energiemanager (am Gerät PTH-Wizard
+#                     "Home Assistant"): Verknüpfungen aktiv, der zuletzt
+#                     gesetzte Wert wird auch bei 0 dauerhaft weitergesendet
+#                     (Dauer-Heartbeat), sonst schaltet das Gerät nach
+#                     COMMUNICATION_TIMEOUT_HEATER_OFF (70s) ab.
+# Gesendet wird in allen Betriebsarten nur, nachdem HA selbst einen Wert
+# gesetzt hat (bzw. die Verknüpfung beim Start synchronisiert).
+CONF_CONTROL_MODE = "control_mode"
+CONTROL_MODE_MONITORING = "monitoring"
+CONTROL_MODE_MANUAL = "manual"
+CONTROL_MODE_ENERGY_MANAGER = "energy_manager"
+CONTROL_MODES = [
+    CONTROL_MODE_MONITORING,
+    CONTROL_MODE_MANUAL,
+    CONTROL_MODE_ENERGY_MANAGER,
+]
+CONTROL_MODE_DEFAULT = CONTROL_MODE_ENERGY_MANAGER
+
+
+def get_control_mode(options: Mapping[str, Any]) -> str:
+    """Die Betriebsart aus den Optionen lesen (unbekannte Werte -> Standard)."""
+    mode = options.get(CONF_CONTROL_MODE)
+    return mode if mode in CONTROL_MODES else CONTROL_MODE_DEFAULT

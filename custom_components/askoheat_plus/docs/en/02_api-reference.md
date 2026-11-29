@@ -163,29 +163,38 @@ explicitly changed — no manual repetition/automation needed just to keep it
 alive. For the automatic **source** of the feed-in value (e.g. from a
 meter/inverter) see [10_automation.md](10_automation.md).
 
-### "connected" display and permanent heartbeat (since v0.12.0, default on since v0.13.0)
+### Operating mode: monitoring, manual, energy manager (since v0.14.0)
 
 The device shows `HTTP PUT JSON connected` only if a JSON heating command
-arrived within the last **22 s**. The keep-alive therefore now sends every
-**15 s** (previously 45 s, which showed `not connected` in between).
+arrived within the last **22 s**; the keep-alive therefore sends every **15 s**
+(previously 45 s). If the device's PTH wizard is set to **"Home Assistant"**
+(type 1039), HA is its energy manager and must send continuously: without a
+setpoint the device switches the heater off after
+`COMMUNICATION_TIMEOUT_HEATER_OFF` (default 70 s) and restarts after
+`COMMUNICATION_TIMEOUT_RESET` (default 140 s). The value `0` is valid for the
+feed-in value ("grid balanced") and must therefore be resent as well.
 
-If the device's PTH wizard is set to **"Home Assistant"** (type 1039), HA is
-its energy manager and must send continuously: without a setpoint the device
-switches the heater off after `COMMUNICATION_TIMEOUT_HEATER_OFF` (default 70 s)
-and restarts after `COMMUNICATION_TIMEOUT_RESET` (default 140 s). The value `0`
-is valid for the feed-in value ("grid balanced") but would otherwise not be
-resent.
+How far HA controls is set by the **operating mode** (selector "Operating mode"
+on the device page and at the top of the dashboard, or the options flow).
+Default: energy manager.
 
-For this there is the option **Permanent heartbeat** (**default on** since
-v0.13.0, toggled via the "Permanent heartbeat" switch on the dashboard / device
-page or in the options flow, integration → Configure): each number entity then resends the last
-value set by HA **even at 0** every 15 s (`number.py`, `_keepalive_wanted`).
-Sending only starts once HA itself has set a value (e.g. via the meter link,
-which syncs at startup). If the device's wizard is set to "Home Assistant", HA is the sole energy
-manager, hence the default "on". If HA is only used for monitoring or another
-controller (Modbus) is in charge, turn the switch off: `0` on the shared
-registers would overwrite its setpoints. If you never set a value in HA, "on"
-has no effect.
+| Mode | Key | Behaviour |
+|---|---|---|
+| Monitoring | `monitoring` | HA only reads. Writing heater step, load setpoint, feed-in value and emergency mode is rejected with an error, no keep-alive, links are idle. Another controller (Modbus) is left undisturbed. |
+| Manual | `manual` | HA only sends what the user sets. Non-zero values are held by the keep-alive (otherwise they expire after 60 s), `0` is not resent. Links are idle, nothing changes automatically. |
+| Energy manager | `energy_manager` | HA controls everything: links are active, the last set value is resent every 15 s even at `0` (permanent heartbeat). |
+
+- In all modes, sending only starts once HA itself has set a value or the link
+  has synced at startup.
+- Switching reloads the integration (config entry options, like the source
+  selectors). Previously sent values expire on the device after at most 60 s.
+- The chosen link sources stay stored and take effect again in energy manager mode.
+- Installer settings (temperature functions, time windows, `POST /server1/`)
+  are not control and remain editable in all modes.
+- Implementation: `const.py` (`get_control_mode`), `number.py`
+  (`_keepalive_wanted`, lock in monitoring), `switch.py` (emergency mode),
+  `link.py`, `select.py` (`AskoheatControlModeSelect`).
+
 
 Value ranges of the number entities: target heater step `0`–`NUMBER_OF_STEPS`
 (dynamic from the device, fallback 19), load setpoint `0`–`MAX_POWER`

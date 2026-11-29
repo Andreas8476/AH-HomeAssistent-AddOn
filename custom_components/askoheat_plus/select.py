@@ -13,7 +13,13 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import AskoheatConfigEntry
 from .api import AskoheatApiError, extract_number
-from .const import CONF_FEEDIN_SOURCE_ENTITY_ID, CONF_SETPOINT_SOURCE_ENTITY_ID
+from .const import (
+    CONF_CONTROL_MODE,
+    CONF_FEEDIN_SOURCE_ENTITY_ID,
+    CONF_SETPOINT_SOURCE_ENTITY_ID,
+    CONTROL_MODES,
+    get_control_mode,
+)
 from .entity import AskoheatEntity
 
 # Fühler-Auswahl: ein Bit pro Fühler (Radio-Gruppe in der Geräte-
@@ -202,6 +208,35 @@ class AskoheatLinkSelect(AskoheatEntity, SelectEntity):
         self.hass.config_entries.async_update_entry(entry, options=options)
 
 
+CONTROL_MODE_DESCRIPTION = SelectEntityDescription(
+    key="control_mode",
+    translation_key="control_mode",
+    icon="mdi:remote",
+    options=CONTROL_MODES,
+)
+
+
+class AskoheatControlModeSelect(AskoheatEntity, SelectEntity):
+    """Betriebsart: Monitoring, Manuell oder Energiemanager (siehe const.py).
+
+    Speichern aktualisiert die Optionen des Config-Entry; der Update-Listener
+    (__init__.py) lädt die Integration daraufhin neu. Dabei enden laufende
+    Keep-Alives und die Verknüpfungen (link.py) werden je nach Betriebsart neu
+    eingerichtet. Werte, die HA zuvor gesendet hat, verfallen am Gerät nach
+    spätestens 60 s von selbst.
+    """
+
+    @property
+    def current_option(self) -> str:
+        return get_control_mode(self.coordinator.config_entry.options)
+
+    async def async_select_option(self, option: str) -> None:
+        entry = self.coordinator.config_entry
+        self.hass.config_entries.async_update_entry(
+            entry, options={**entry.options, CONF_CONTROL_MODE: option}
+        )
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: AskoheatConfigEntry,
@@ -216,5 +251,6 @@ async def async_setup_entry(
                 for description in SELECT_DESCRIPTIONS
             ),
             *(AskoheatLinkSelect(coordinator, description) for description in LINK_SELECT_DESCRIPTIONS),
+            AskoheatControlModeSelect(coordinator, CONTROL_MODE_DESCRIPTION),
         ]
     )

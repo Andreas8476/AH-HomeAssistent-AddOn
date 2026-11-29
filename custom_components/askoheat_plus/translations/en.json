@@ -198,9 +198,6 @@
       "emergency_mode": {
         "name": "Emergency mode"
       },
-      "heartbeat": {
-        "name": "Permanent heartbeat"
-      },
       "heat_pump_request_enabled": {
         "name": "Heat pump request/emergency temperature enabled"
       },
@@ -264,6 +261,14 @@
         "state": {
           "none": "None (manual)"
         }
+      },
+      "control_mode": {
+        "name": "Operating mode",
+        "state": {
+          "monitoring": "Monitoring (HA read-only)",
+          "manual": "Manual (my values only)",
+          "energy_manager": "Energy manager (HA controls all)"
+        }
       }
     },
     "button": {
@@ -276,15 +281,24 @@
     "step": {
       "init": {
         "title": "ASKOHEAT+ links",
-        "description": "Optional: automatically take the feed-in value and/or load setpoint from another entity (e.g. a meter/inverter sensor). Leave empty for purely manual control.",
+        "description": "Optional: automatically take the feed-in value and/or load setpoint from another entity (e.g. a meter/inverter sensor). Leave empty for purely manual control. Links only take effect in the Energy manager mode.",
         "data": {
           "feedin_source_entity_id": "Feed-in value automatically from",
           "setpoint_source_entity_id": "Load setpoint automatically from",
-          "heartbeat": "Permanent heartbeat (keep sending value 0)"
+          "control_mode": "Operating mode"
         },
         "data_description": {
-          "heartbeat": "For use with the \"Home Assistant\" wizard on the ASKOHEAT+: HA resends the last set value every 15 s even at 0, so the device permanently shows \"connected\" and does not switch off. Default: on. Also available as a switch on the dashboard. Turn off if HA only monitors or another controller (e.g. via Modbus) is in charge, since 0 overwrites its setpoints."
+          "control_mode": "Monitoring: HA only reads and never writes to the ASKOHEAT+. Manual: HA only sends values you set yourself (non-zero values are held, no link, no heartbeat at 0). Energy manager: HA controls everything, links are active and the last set value is sent permanently, even at 0 (\"Home Assistant\" wizard on the device)."
         }
+      }
+    }
+  },
+  "selector": {
+    "control_mode": {
+      "options": {
+        "monitoring": "Monitoring (HA read-only)",
+        "manual": "Manual (my values only)",
+        "energy_manager": "Energy manager (HA controls all)"
       }
     }
   }

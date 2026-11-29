@@ -567,6 +567,16 @@ kurz auf dieses Projekt).
   Integration neu), im Dashboard in "Alle Werte", zum Ausschalten bei reinem
   Monitoring oder anderem Regler.
 
+## 2026-11-29 — v0.14.0: Betriebsart statt Heartbeat-Schalter
+
+- Auf Andreas' Wunsch: reines Monitoring, manuelle Werte ohne Automatik und
+  voller Energiemanager (Heartbeat an). Umgesetzt als eine Auswahl
+  `control_mode` (Monitoring / Manuell / Energiemanager, Standard
+  Energiemanager); sie ersetzt den kurzlebigen Heartbeat-Schalter aus v0.13.0
+  (nie veröffentlicht, Entity wird aus der Registry geräumt).
+- Dashboard: Karte "Betriebsart" mit Auswahl und Erklärung der aktiven Stufe.
+  Details: [02_api-referenz.md](02_api-referenz.md).
+
 ## Offene Punkte (ToDo)
 
 - **Aufnahme in den offiziellen HACS-Standard-Store:** in Vorbereitung

@@ -198,9 +198,6 @@
       "emergency_mode": {
         "name": "Notbetrieb"
       },
-      "heartbeat": {
-        "name": "Dauer-Heartbeat"
-      },
       "heat_pump_request_enabled": {
         "name": "Wärmepumpenanforderung/Notbetrieb Temperatur aktiv"
       },
@@ -264,6 +261,14 @@
         "state": {
           "none": "Keine (manuell)"
         }
+      },
+      "control_mode": {
+        "name": "Betriebsart",
+        "state": {
+          "monitoring": "Monitoring (HA liest nur)",
+          "manual": "Manuell (nur meine Werte)",
+          "energy_manager": "Energiemanager (HA regelt alles)"
+        }
       }
     },
     "button": {
@@ -276,15 +281,24 @@
     "step": {
       "init": {
         "title": "ASKOHEAT+ Verknüpfungen",
-        "description": "Optional: Einspeisewert und/oder Leistungsvorgabe automatisch aus einer anderen Entity übernehmen (z.B. einem Zähler-/Wechselrichter-Sensor). Leer lassen für rein manuelle Steuerung.",
+        "description": "Optional: Einspeisewert und/oder Leistungsvorgabe automatisch aus einer anderen Entity übernehmen (z.B. einem Zähler-/Wechselrichter-Sensor). Leer lassen für rein manuelle Steuerung. Die Verknüpfungen wirken nur in der Betriebsart Energiemanager.",
         "data": {
           "feedin_source_entity_id": "Einspeisewert automatisch aus",
           "setpoint_source_entity_id": "Leistungsvorgabe automatisch aus",
-          "heartbeat": "Dauer-Heartbeat (auch Wert 0 weitersenden)"
+          "control_mode": "Betriebsart"
         },
         "data_description": {
-          "heartbeat": "Für den Betrieb mit Wizard \"Home Assistant\" am ASKOHEAT+: HA sendet den zuletzt gesetzten Wert alle 15 s auch bei 0 erneut, damit das Gerät dauerhaft \"connected\" zeigt und nicht abschaltet. Standard: an. Auch als Schalter im Dashboard. Ausschalten, wenn HA nur beobachtet oder ein anderer Regler (z.B. per Modbus) steuert, da 0 dessen Vorgaben überschreibt."
+          "control_mode": "Monitoring: HA liest nur und schreibt nie an den ASKOHEAT+. Manuell: HA sendet nur Werte, die du selbst setzt (ungleich 0 gehalten, keine Verknüpfung, kein Heartbeat bei 0). Energiemanager: HA regelt alles, Verknüpfungen aktiv und der zuletzt gesetzte Wert wird dauerhaft gesendet, auch bei 0 (Wizard \"Home Assistant\" am Gerät)."
         }
+      }
+    }
+  },
+  "selector": {
+    "control_mode": {
+      "options": {
+        "monitoring": "Monitoring (HA liest nur)",
+        "manual": "Manuell (nur meine Werte)",
+        "energy_manager": "Energiemanager (HA regelt alles)"
       }
     }
   }

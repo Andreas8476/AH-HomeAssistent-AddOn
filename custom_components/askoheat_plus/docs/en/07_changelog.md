@@ -564,6 +564,16 @@ project).
   integration), on the dashboard in "All values", to turn it off for pure
   monitoring or another controller.
 
+## 2026-11-29 — v0.14.0: operating mode instead of heartbeat switch
+
+- At Andreas' request: pure monitoring, manual values without automation, and
+  full energy manager (heartbeat on). Implemented as one selector
+  `control_mode` (monitoring / manual / energy manager, default energy
+  manager); it replaces the short-lived heartbeat switch from v0.13.0 (never
+  released, the entity is cleaned from the registry).
+- Dashboard: "Operating mode" card with the selector and an explanation of the
+  active mode. Details: [02_api-reference.md](02_api-reference.md).
+
 ## Open points (TODO)
 
 - **Listing in the official HACS default store:** in preparation (Andreas

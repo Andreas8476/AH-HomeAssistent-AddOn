@@ -27,8 +27,8 @@ from .const import (
     CMD_HEATER_STEP,
     CMD_LOAD_FEEDIN,
     CMD_LOAD_SETPOINT,
-    CONF_HEARTBEAT,
-    HEARTBEAT_DEFAULT,
+    CONTROL_MODE_ENERGY_MANAGER,
+    CONTROL_MODE_MONITORING,
     JSON_HEATER_STEP,
     JSON_LOAD_FEEDIN,
     JSON_LOAD_SETPOINT,
@@ -39,6 +39,7 @@ from .const import (
     NUMBER_KEEPALIVE_INTERVAL,
     PATH_MAX_POWER,
     PATH_NUMBER_OF_STEPS,
+    get_control_mode,
 )
 from .coordinator import AskoheatDataUpdateCoordinator
 from .entity import AskoheatEntity
@@ -116,7 +117,8 @@ class AskoheatNumber(AskoheatEntity, NumberEntity):
     Entity sendet den zuletzt gesetzten Wert alle NUMBER_KEEPALIVE_INTERVAL
     Sekunden erneut, solange er ungleich null ist, und stoppt, sobald er auf 0
     gesetzt wird (oder die Entity entfernt wird) — außer der Dauer-Heartbeat
-    (Option CONF_HEARTBEAT) ist an, dann wird auch 0 weitergesendet. Siehe docs/de/02_api-referenz.md.
+    (Betriebsart "Energiemanager") wird auch 0 weitergesendet; im Monitoring wird
+    gar nicht geschrieben. Siehe docs/de/02_api-referenz.md.
     """
 
     entity_description: AskoheatNumberEntityDescription
@@ -151,6 +153,11 @@ class AskoheatNumber(AskoheatEntity, NumberEntity):
         return self.entity_description.native_max_value
 
     async def async_set_native_value(self, value: float) -> None:
+        if self._control_mode() == CONTROL_MODE_MONITORING:
+            raise HomeAssistantError(
+                "Betriebsart ist Monitoring: Home Assistant schreibt keine Vorgaben "
+                "an den ASKOHEAT+. Betriebsart auf Manuell oder Energiemanager stellen."
+            )
         await self._async_send(value)
         self._last_set_value = value
         self.async_write_ha_state()
@@ -172,18 +179,22 @@ class AskoheatNumber(AskoheatEntity, NumberEntity):
                 f"Could not set {self.entity_description.key} on ASKOHEAT+: {err}"
             ) from err
 
+    def _control_mode(self) -> str:
+        return get_control_mode(self.coordinator.config_entry.options)
+
     def _keepalive_wanted(self) -> bool:
         """Ob der zuletzt gesetzte Wert weitergesendet werden soll.
 
-        Immer bei Wert ungleich 0; bei 0 nur mit aktivem Dauer-Heartbeat
-        (Option CONF_HEARTBEAT, Standard an), sofern HA überhaupt schon einen Wert gesetzt hat.
+        Nie im Monitoring; sonst immer bei Wert ungleich 0; bei 0 nur als
+        Energiemanager (Dauer-Heartbeat), sofern HA überhaupt schon einen Wert
+        gesetzt hat.
         """
-        if self._last_set_value is None:
+        mode = self._control_mode()
+        if mode == CONTROL_MODE_MONITORING or self._last_set_value is None:
             return False
         if self._last_set_value:
             return True
-        entry = self.coordinator.config_entry
-        return bool(entry is not None and entry.options.get(CONF_HEARTBEAT, HEARTBEAT_DEFAULT))
+        return mode == CONTROL_MODE_ENERGY_MANAGER
 
     def _start_keepalive(self) -> None:
         self._stop_keepalive()

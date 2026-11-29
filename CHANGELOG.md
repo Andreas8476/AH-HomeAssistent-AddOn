@@ -12,19 +12,18 @@ Ausführlichere, erzählende Projekt-Historie (inkl. Begründungen/Entscheidunge
 
 ## [Unreleased]
 
-## [0.13.0] - 2026-11-29
-
-### Geändert
-
-- **Dauer-Heartbeat ist jetzt standardmäßig an**: ist am Gerät der PTH-Wizard
-  "Home Assistant" gewählt, ist HA der alleinige Energiemanager und sendet den
-  zuletzt gesetzten Wert auch bei `0` weiter. Gesendet wird nur, nachdem HA
-  selbst einen Wert gesetzt hat.
+## [0.14.0] - 2026-11-29
 
 ### Hinzugefügt
 
-- Schalter "Dauer-Heartbeat" (Geräteseite und Dashboard), um ihn auszuschalten,
-  wenn HA nur beobachtet oder ein anderer Regler steuert.
+- **Betriebsart** (Auswahl auf Geräteseite, im Dashboard und im Options-Flow):
+  - *Monitoring*: HA liest nur, Schreiben der Vorgaben und des Notbetriebs wird
+    abgelehnt, keine Verknüpfungen, kein Keep-Alive.
+  - *Manuell*: HA sendet nur selbst gesetzte Werte (≠ 0 gehalten), keine
+    Verknüpfungen, kein Heartbeat bei 0.
+  - *Energiemanager* (Standard): HA regelt alles, Verknüpfungen aktiv und der
+    zuletzt gesetzte Wert wird auch bei `0` dauerhaft gesendet (Dauer-Heartbeat).
+  Im Dashboard steht die Auswahl samt Erklärung oben in der linken Spalte.
 
 ## [0.12.0] - 2026-11-29
 
@@ -35,8 +34,8 @@ Ausführlichere, erzählende Projekt-Historie (inkl. Begründungen/Entscheidunge
 
 ### Hinzugefügt
 
-- Option **Dauer-Heartbeat** (Options-Flow, Standard aus): sendet den zuletzt
-  von HA gesetzten Wert auch bei `0` weiter. Für den Betrieb mit PTH-Wizard
+- Dauer-Heartbeat (ab 0.14.0 Teil der Betriebsart *Energiemanager*): sendet den
+  zuletzt von HA gesetzten Wert auch bei `0` weiter. Für den Betrieb mit PTH-Wizard
   "Home Assistant" am Gerät, wo HA der Energiemanager ist und dauerhaft senden
   muss (sonst Heizung aus nach 70 s, Neustart nach 140 s).
 

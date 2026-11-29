@@ -27,6 +27,24 @@ views:
           - type: vertical-stack
             cards:
               - type: entities
+                title: Betriebsart
+                show_header_toggle: false
+                entities:
+                  - entity: select.arbeitszimmer_ahf280_ti_plus_15_8_betriebsart
+                    name: Wie weit steuert Home Assistant?
+              - type: markdown
+                content: |
+                  {% set m = states('select.arbeitszimmer_ahf280_ti_plus_15_8_betriebsart') %}
+                  **Aktiv: {{ {'monitoring': '👁 Monitoring', 'manual': '✋ Manuell', 'energy_manager': '⚡ Energiemanager'}.get(m, m) }}**
+
+                  | Betriebsart | Was macht Home Assistant? |
+                  |---|---|
+                  | 👁 **Monitoring** | Liest nur und schreibt **nie** an den ASKOHEAT+ (auch kein Notbetrieb). Ein anderer Regler, z. B. per Modbus, steuert ungestört. |
+                  | ✋ **Manuell** | Sendet nur Werte, die **du selbst** setzt. Werte ungleich 0 werden gehalten (sonst verfallen sie nach 60 s), 0 wird nicht gesendet. Keine Verknüpfung, nichts ändert sich automatisch. |
+                  | ⚡ **Energiemanager** | HA regelt **alles** (am Gerät Wizard „Home Assistant“ wählen). Verknüpfungen aktiv, der letzte Wert wird alle 15 s gesendet, auch bei 0 — sonst schaltet das Gerät nach 70 s ab. |
+
+                  Beim Wechsel lädt die Integration kurz neu; zuvor gesendete Werte verfallen am Gerät nach höchstens 60 s. Die Quellen-Auswahl (Einspeisewert/Leistungsvorgabe) wirkt nur im Energiemanager-Modus. Die Temperatur-Funktionen (Installer-Einstellungen) bleiben in allen Betriebsarten änderbar.
+              - type: entities
                 title: Alle Werte (Fallback / Details)
                 entities:
                   - entity: sensor.ahf280_ti_plus_15_8_geratestatus
@@ -51,8 +69,6 @@ views:
                     name: Notbetrieb
                   - entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_steuerverbindung
                     name: Steuerverbindung
-                  - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_dauer_heartbeat
-                    name: Dauer-Heartbeat (HA ist Energiemanager)
               - type: entities
                 title: Temperatur-Funktionen
                 show_header_toggle: false
@@ -277,6 +293,24 @@ views:
           - type: vertical-stack
             cards:
               - type: entities
+                title: Betriebsart
+                show_header_toggle: false
+                entities:
+                  - entity: select.heizungsraum_sonnenbooster_52_kw_betriebsart
+                    name: Wie weit steuert Home Assistant?
+              - type: markdown
+                content: |
+                  {% set m = states('select.heizungsraum_sonnenbooster_52_kw_betriebsart') %}
+                  **Aktiv: {{ {'monitoring': '👁 Monitoring', 'manual': '✋ Manuell', 'energy_manager': '⚡ Energiemanager'}.get(m, m) }}**
+
+                  | Betriebsart | Was macht Home Assistant? |
+                  |---|---|
+                  | 👁 **Monitoring** | Liest nur und schreibt **nie** an den ASKOHEAT+ (auch kein Notbetrieb). Ein anderer Regler, z. B. per Modbus, steuert ungestört. |
+                  | ✋ **Manuell** | Sendet nur Werte, die **du selbst** setzt. Werte ungleich 0 werden gehalten (sonst verfallen sie nach 60 s), 0 wird nicht gesendet. Keine Verknüpfung, nichts ändert sich automatisch. |
+                  | ⚡ **Energiemanager** | HA regelt **alles** (am Gerät Wizard „Home Assistant“ wählen). Verknüpfungen aktiv, der letzte Wert wird alle 15 s gesendet, auch bei 0 — sonst schaltet das Gerät nach 70 s ab. |
+
+                  Beim Wechsel lädt die Integration kurz neu; zuvor gesendete Werte verfallen am Gerät nach höchstens 60 s. Die Quellen-Auswahl (Einspeisewert/Leistungsvorgabe) wirkt nur im Energiemanager-Modus. Die Temperatur-Funktionen (Installer-Einstellungen) bleiben in allen Betriebsarten änderbar.
+              - type: entities
                 title: Alle Werte (Fallback / Details)
                 entities:
                   - entity: sensor.sonnenbooster_52_kw_geratestatus
@@ -301,8 +335,6 @@ views:
                     name: Notbetrieb
                   - entity: sensor.heizungsraum_sonnenbooster_52_kw_steuerverbindung
                     name: Steuerverbindung
-                  - entity: switch.heizungsraum_sonnenbooster_52_kw_dauer_heartbeat
-                    name: Dauer-Heartbeat (HA ist Energiemanager)
               - type: entities
                 title: Temperatur-Funktionen
                 show_header_toggle: false

@@ -31,7 +31,7 @@ bzw. bedienbar.
 | `number_of_heater` | Anzahl Heizstäbe | home | `ASKOHEAT_PLUS_INFO.NUMBER_OF_HEATER` | Zahl, diagnostic | nein |
 | `number_of_steps` | Anzahl Heizstufen | home | `ASKOHEAT_PLUS_INFO.NUMBER_OF_STEPS` | Zahl, diagnostic | nein |
 | `temperature_precise` | Temperatur (präzise) | temperature_calibration | `TEMPERATURE_0.VALUE` | °C, 2 Nachkommastellen, diagnostic | ja |
-| `heartbeat` | Dauer-Heartbeat | Optionen des Config-Entry (`heartbeat`, Standard an) | Schalter, config; auch Dashboard | — |
+| `control_mode` | Betriebsart | Optionen des Config-Entry (`control_mode`, Standard `energy_manager`) | `monitoring` / `manual` / `energy_manager`; auch Dashboard | — |
 | `control_connection` | Steuerverbindung | home | `MODBUS.TCP_CONNECTION` | Text, diagnostic (z.B. `HTTP PUT JSON connected`) | ja |
 | `control_connection_info` | Steuerverbindung (Details) | home | `MODBUS.TCP_CONNECTION_INFO` | Text, diagnostic | nein |
 | `tcp_connection` | Modbus TCP Verbindung | wizard_status | `MODBUS_INFO.TCP_CONNECTION` | Text, diagnostic | nein |

@@ -89,7 +89,6 @@ FALLBACK_ENTITIES = [
     ("feedin_source_select", "↳ Einspeisewert Quelle"),
     ("emergency_mode", "Notbetrieb"),
     ("control_connection", "Steuerverbindung"),
-    ("heartbeat", "Dauer-Heartbeat (HA ist Energiemanager)"),
 ]
 
 # Karte "Temperatur-Funktionen", aufgebaut wie die gleichnamige Kachel der
@@ -274,9 +273,34 @@ def render_view(device: dict) -> str:
 
     # Linke Spalte: Fallback-Tabelle, darunter die Temperatur-Funktionen
     # (eine vierte Spalte wäre auf normalen Bildschirmen zu schmal).
+    # Betriebsart ganz oben: Auswahl plus Erklärung, die die aktive Stufe zeigt
+    # (der Select liefert den Schlüssel, daher die Übersetzung im Template).
+    mode_entity = ents.get("control_mode")
+    mode_cards = ""
+    if mode_entity:
+        mode_cards = f"""          - type: entities
+            title: Betriebsart
+            show_header_toggle: false
+            entities:
+              - entity: {mode_entity}
+                name: Wie weit steuert Home Assistant?
+          - type: markdown
+            content: |
+              {{% set m = states('{mode_entity}') %}}
+              **Aktiv: {{{{ {{'monitoring': '👁 Monitoring', 'manual': '✋ Manuell', 'energy_manager': '⚡ Energiemanager'}}.get(m, m) }}}}**
+
+              | Betriebsart | Was macht Home Assistant? |
+              |---|---|
+              | 👁 **Monitoring** | Liest nur und schreibt **nie** an den ASKOHEAT+ (auch kein Notbetrieb). Ein anderer Regler, z. B. per Modbus, steuert ungestört. |
+              | ✋ **Manuell** | Sendet nur Werte, die **du selbst** setzt. Werte ungleich 0 werden gehalten (sonst verfallen sie nach 60 s), 0 wird nicht gesendet. Keine Verknüpfung, nichts ändert sich automatisch. |
+              | ⚡ **Energiemanager** | HA regelt **alles** (am Gerät Wizard „Home Assistant“ wählen). Verknüpfungen aktiv, der letzte Wert wird alle 15 s gesendet, auch bei 0 — sonst schaltet das Gerät nach 70 s ab. |
+
+              Beim Wechsel lädt die Integration kurz neu; zuvor gesendete Werte verfallen am Gerät nach höchstens 60 s. Die Quellen-Auswahl (Einspeisewert/Leistungsvorgabe) wirkt nur im Energiemanager-Modus. Die Temperatur-Funktionen (Installer-Einstellungen) bleiben in allen Betriebsarten änderbar.
+"""
+
     fallback_card = f"""      - type: vertical-stack
         cards:
-          - type: entities
+{mode_cards}          - type: entities
             title: Alle Werte (Fallback / Details)
             entities:
 {textwrap.indent(fallback_rows, "    ")}"""

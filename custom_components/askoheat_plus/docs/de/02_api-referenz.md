@@ -165,30 +165,39 @@ den reinen Erhalt nötig. Für die automatische **Herkunft** des
 Einspeisewerts (z.B. aus einem Zähler/Wechselrichter) siehe
 [10_automatisierung.md](10_automatisierung.md).
 
-### Anzeige "connected" und Dauer-Heartbeat (seit v0.12.0, Standard an seit v0.13.0)
+### Betriebsart: Monitoring, Manuell, Energiemanager (seit v0.14.0)
 
 Das Gerät zeigt `HTTP PUT JSON connected` nur, wenn in den letzten **22 s** ein
-JSON-Heizbefehl kam. Deshalb sendet der Keep-Alive jetzt alle **15 s** (vorher
-45 s, dazwischen stand `not connected`).
-
+JSON-Heizbefehl kam; der Keep-Alive sendet deshalb alle **15 s** (vorher 45 s).
 Ist am Gerät der PTH-Wizard **"Home Assistant"** (Typ 1039) gewählt, ist HA
-dessen Energiemanager und muss dauerhaft senden: Ohne Vorgabe schaltet das
-Gerät nach `COMMUNICATION_TIMEOUT_HEATER_OFF` (Standard 70 s) die Heizung aus
-und startet nach `COMMUNICATION_TIMEOUT_RESET` (Standard 140 s) neu.
-Der Wert `0` ist beim Einspeisewert gültig ("Netz ausgeglichen"), würde aber
-ohne Zusatz nicht weitergesendet.
+dessen Energiemanager und muss dauerhaft senden: Ohne Vorgabe schaltet das Gerät
+nach `COMMUNICATION_TIMEOUT_HEATER_OFF` (Standard 70 s) die Heizung aus und
+startet nach `COMMUNICATION_TIMEOUT_RESET` (Standard 140 s) neu. Der Wert `0`
+ist beim Einspeisewert gültig ("Netz ausgeglichen") und muss deshalb ebenfalls
+weitergesendet werden.
 
-Dafür gibt es die Option **Dauer-Heartbeat** (seit v0.13.0 **Standard an**,
-umschaltbar über den Schalter "Dauer-Heartbeat" im Dashboard bzw. der
-Geräteseite oder im Options-Flow, Integration → Konfigurieren): Dann sendet jede Number-Entity den zuletzt
-von HA gesetzten Wert **auch bei 0** alle 15 s weiter (`number.py`,
-`_keepalive_wanted`). Gesendet wird erst, nachdem HA selbst einen Wert gesetzt
-hat (z.B. durch die Verknüpfung mit dem Zähler, die beim Start synchronisiert).
-Ist am Gerät der Wizard "Home Assistant" gewählt, ist HA der alleinige
-Energiemanager, daher der Standard "an". Wird HA nur zum Beobachten genutzt
-oder steuert ein anderer Regler (Modbus), den Schalter ausschalten: `0` auf den
-gemeinsamen Registern würde dessen Vorgaben überschreiben. Wer in HA nie einen
-Wert setzt, ist auch bei "an" nicht betroffen.
+Wie weit HA steuert, legt die **Betriebsart** fest (Auswahl "Betriebsart" auf
+der Geräteseite und oben im Dashboard, oder Options-Flow). Standard:
+Energiemanager.
+
+| Betriebsart | Schlüssel | Verhalten |
+|---|---|---|
+| Monitoring | `monitoring` | HA liest nur. Schreiben von Heizstufe, Leistungsvorgabe, Einspeisewert und Notbetrieb wird mit einer Fehlermeldung abgelehnt, kein Keep-Alive, Verknüpfungen ruhen. Ein anderer Regler (Modbus) steuert ungestört. |
+| Manuell | `manual` | HA sendet nur, was der Nutzer selbst setzt. Werte ungleich 0 werden per Keep-Alive gehalten (sonst Verfall nach 60 s), `0` wird nicht weitergesendet. Verknüpfungen ruhen, nichts ändert sich automatisch. |
+| Energiemanager | `energy_manager` | HA regelt alles: Verknüpfungen aktiv, der zuletzt gesetzte Wert wird alle 15 s auch bei `0` weitergesendet (Dauer-Heartbeat). |
+
+- Gesendet wird in allen Betriebsarten erst, nachdem HA selbst einen Wert gesetzt
+  hat bzw. die Verknüpfung beim Start synchronisiert hat.
+- Beim Wechsel lädt die Integration neu (Optionen des Config-Entry, wie bei der
+  Quellen-Auswahl). Zuvor gesendete Werte verfallen am Gerät nach höchstens 60 s.
+- Die gewählten Quellen der Verknüpfungen bleiben gespeichert und wirken wieder
+  im Modus Energiemanager.
+- Installer-Einstellungen (Temperatur-Funktionen, Zeitfenster, `POST /server1/`)
+  sind keine Steuerung und bleiben in allen Betriebsarten änderbar.
+- Umsetzung: `const.py` (`get_control_mode`), `number.py`
+  (`_keepalive_wanted`, Sperre im Monitoring), `switch.py` (Notbetrieb),
+  `link.py`, `select.py` (`AskoheatControlModeSelect`).
+
 
 Wertebereiche der Number-Entities: Ziel-Heizstufe `0`–`NUMBER_OF_STEPS`
 (dynamisch vom Gerät, Fallback 19), Leistungsvorgabe `0`–`MAX_POWER`

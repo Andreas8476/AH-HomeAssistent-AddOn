@@ -30,7 +30,7 @@ regularly, all others at startup and via the "Reload settings" button (see
 | `number_of_heater` | Number of heaters | home | `ASKOHEAT_PLUS_INFO.NUMBER_OF_HEATER` | number, diagnostic | no |
 | `number_of_steps` | Number of heater steps | home | `ASKOHEAT_PLUS_INFO.NUMBER_OF_STEPS` | number, diagnostic | no |
 | `temperature_precise` | Temperature (precise) | temperature_calibration | `TEMPERATURE_0.VALUE` | °C, 2 decimal places, diagnostic | yes |
-| `heartbeat` | Permanent heartbeat | config entry options (`heartbeat`, default on) | switch, config; also on dashboard | — |
+| `control_mode` | Operating mode | config entry options (`control_mode`, default `energy_manager`) | `monitoring` / `manual` / `energy_manager`; also on dashboard | — |
 | `control_connection` | Control connection | home | `MODBUS.TCP_CONNECTION` | text, diagnostic (e.g. `HTTP PUT JSON connected`) | yes |
 | `control_connection_info` | Control connection (details) | home | `MODBUS.TCP_CONNECTION_INFO` | text, diagnostic | no |
 | `tcp_connection` | Modbus TCP connection | wizard_status | `MODBUS_INFO.TCP_CONNECTION` | text, diagnostic | no |

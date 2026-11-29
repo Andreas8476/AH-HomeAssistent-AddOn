@@ -17,19 +17,22 @@ from homeassistant.const import CONF_HOST, CONF_PORT, CONF_SCAN_INTERVAL
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
-    BooleanSelector,
     EntitySelector,
     EntitySelectorConfig,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
 )
 
 from .api import AskoheatApiClient, AskoheatApiError, get_path
 from .const import (
     CONF_FEEDIN_SOURCE_ENTITY_ID,
-    CONF_HEARTBEAT,
-    HEARTBEAT_DEFAULT,
+    CONF_CONTROL_MODE,
+    CONTROL_MODES,
+    get_control_mode,
     CONF_SETPOINT_SOURCE_ENTITY_ID,
     DEFAULT_PORT,
     DEFAULT_SCAN_INTERVAL,
@@ -199,9 +202,15 @@ class AskoheatOptionsFlow(OptionsFlow):
         ).extend(
             {
                 vol.Optional(
-                    CONF_HEARTBEAT,
-                    default=self.config_entry.options.get(CONF_HEARTBEAT, HEARTBEAT_DEFAULT),
-                ): BooleanSelector()
+                    CONF_CONTROL_MODE,
+                    default=get_control_mode(self.config_entry.options),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=CONTROL_MODES,
+                        mode=SelectSelectorMode.DROPDOWN,
+                        translation_key="control_mode",
+                    )
+                )
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

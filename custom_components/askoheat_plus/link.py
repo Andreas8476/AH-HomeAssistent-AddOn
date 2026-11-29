@@ -28,7 +28,9 @@ from .api import extract_number
 from .const import (
     CONF_FEEDIN_SOURCE_ENTITY_ID,
     CONF_SETPOINT_SOURCE_ENTITY_ID,
+    CONTROL_MODE_ENERGY_MANAGER,
     DOMAIN,
+    get_control_mode,
 )
 from .coordinator import AskoheatDataUpdateCoordinator
 
@@ -52,7 +54,12 @@ async def async_setup_links(
     entry: ConfigEntry[AskoheatDataUpdateCoordinator],
     coordinator: AskoheatDataUpdateCoordinator,
 ) -> None:
-    """Für jede im Options-Flow gesetzte Quell-Entity einen State-Listener einrichten."""
+    """Für jede gewählte Quell-Entity einen State-Listener einrichten (nur Betriebsart Energiemanager)."""
+    if get_control_mode(entry.options) != CONTROL_MODE_ENERGY_MANAGER:
+        # Monitoring/Manuell: Verknüpfungen ruhen, die gewählten Quellen
+        # bleiben gespeichert und wirken wieder im Modus Energiemanager.
+        return
+
     registry = er.async_get(hass)
     device_id = coordinator.device_id or entry.entry_id
 

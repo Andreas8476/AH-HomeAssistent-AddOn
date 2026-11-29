@@ -8,6 +8,7 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -16,9 +17,10 @@ from .api import AskoheatApiError, extract_number, get_path, parse_active
 from .const import (
     CMD_EMERGENCY_OFF,
     CMD_EMERGENCY_ON,
-    CONF_HEARTBEAT,
-    HEARTBEAT_DEFAULT,
+    CONTROL_MODE_MONITORING,
+    DOMAIN,
     PATH_EMERGENCY_MODE,
+    get_control_mode,
 )
 from .entity import AskoheatEntity
 
@@ -67,6 +69,11 @@ class AskoheatSwitch(AskoheatEntity, SwitchEntity):
         await self._async_send(self.entity_description.off_command)
 
     async def _async_send(self, command: str) -> None:
+        if get_control_mode(self.coordinator.config_entry.options) == CONTROL_MODE_MONITORING:
+            raise HomeAssistantError(
+                "Betriebsart ist Monitoring: Home Assistant steuert den ASKOHEAT+ nicht. "
+                "Betriebsart auf Manuell oder Energiemanager stellen."
+            )
         try:
             await self.coordinator.client.async_send_bare_command(command)
         except AskoheatApiError as err:
@@ -188,45 +195,6 @@ class AskoheatWizardFlagSwitch(AskoheatEntity, SwitchEntity):
             ) from err
 
 
-class AskoheatHeartbeatSwitch(AskoheatEntity, SwitchEntity):
-    """Schalter "Dauer-Heartbeat": die Options-Flow-Option CONF_HEARTBEAT im Dashboard.
-
-    Ein: Die Number-Entities senden ihren zuletzt gesetzten Wert auch bei 0
-    alle NUMBER_KEEPALIVE_INTERVAL Sekunden weiter (HA als alleiniger
-    Energiemanager, Wizard "Home Assistant" am Gerät). Aus: nur Werte ungleich
-    0 werden weitergesendet (z.B. wenn HA nur zum Beobachten dient).
-    Speichern aktualisiert die Optionen des Config-Entry; der Update-Listener
-    (__init__.py) lädt die Integration daraufhin neu, wie bei den Select-
-    Entities für die Verknüpfung.
-    """
-
-    @property
-    def is_on(self) -> bool:
-        return bool(
-            self.coordinator.config_entry.options.get(CONF_HEARTBEAT, HEARTBEAT_DEFAULT)
-        )
-
-    async def async_turn_on(self, **kwargs: Any) -> None:
-        self._set_option(True)
-
-    async def async_turn_off(self, **kwargs: Any) -> None:
-        self._set_option(False)
-
-    def _set_option(self, value: bool) -> None:
-        entry = self.coordinator.config_entry
-        self.hass.config_entries.async_update_entry(
-            entry, options={**entry.options, CONF_HEARTBEAT: value}
-        )
-
-
-HEARTBEAT_SWITCH_DESCRIPTION = SwitchEntityDescription(
-    key="heartbeat",
-    translation_key="heartbeat",
-    icon="mdi:heart-pulse",
-    entity_category=EntityCategory.CONFIG,
-)
-
-
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: AskoheatConfigEntry,
@@ -234,6 +202,12 @@ async def async_setup_entry(
 ) -> None:
     """ASKOHEAT+-Switch-Entities aus einem Config-Entry einrichten."""
     coordinator = entry.runtime_data
+    # Der in v0.13.0 (nie veröffentlicht) eingeführte Heartbeat-Schalter wurde
+    # durch die Betriebsart ersetzt; Entity-Leiche aus der Registry räumen.
+    registry = er.async_get(hass)
+    device_id = coordinator.device_id or entry.entry_id
+    if old := registry.async_get_entity_id("switch", DOMAIN, f"{device_id}_heartbeat"):
+        registry.async_remove(old)
     async_add_entities(
         [
             *(AskoheatSwitch(coordinator, description) for description in SWITCH_DESCRIPTIONS),
@@ -241,6 +215,5 @@ async def async_setup_entry(
                 AskoheatWizardFlagSwitch(coordinator, description)
                 for description in WIZARD_FLAG_SWITCH_DESCRIPTIONS
             ),
-            AskoheatHeartbeatSwitch(coordinator, HEARTBEAT_SWITCH_DESCRIPTION),
         ]
     )
