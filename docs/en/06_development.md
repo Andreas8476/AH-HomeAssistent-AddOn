@@ -105,8 +105,12 @@ flowchart LR
 
 Bump the version in `manifest.json`, finish `CHANGELOG.md`, set the tag, push
 to **both** remotes and publish a release on GitHub — the complete procedure
-is in [13_updating.md](13_updating.md) (section "For developers"). The
-validation runs (HACS action, hassfest) run automatically via
+is in [13_updating.md](13_updating.md) (section "For developers"). Since Home Assistant 2026.11 HACS is built in as
+the **Marketplace**; nothing changes in the flow for developers, the catalog
+remains `hacs/default` and ASKOHEAT+ is listed there (see
+[14_community.md](14_community.md)). Guide:
+<https://contributors.home-assistant.io/marketplace/>. The validation runs
+(HACS action, hassfest) run automatically via
 `.github/workflows/validate.yml`.
 
 > [!NOTE]

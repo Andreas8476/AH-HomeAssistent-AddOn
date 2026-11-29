@@ -595,6 +595,23 @@ project).
   adjusted and checked by script. Earlier entries of this changelog still name
   the old paths.
 
+## 2026-11-29 — v0.15.2: docs switched to the Marketplace
+
+- Home Assistant 2026.11 took over HACS as the **Marketplace**. Checked on the
+  development HA: `custom_components/hacs` is gone, instead there is the
+  `marketplace` integration with the previous data; the panel lives under
+  *Settings → Marketplace* (`show_in_sidebar: false`), `/hacs` redirects.
+  Sources: hacs.xyz/docs/marketplace, frenck.dev, Home Assistant's Marketplace
+  docs.
+- The HACS submission (hacs/default#12952) was merged on 2026-11-02, so the
+  custom repository is no longer needed. Installation, updating, README and
+  community page revised accordingly (see
+  [04_installation.md](04_installation.md)).
+- On the development HA the Marketplace shows our project as "Not installed"
+  because `custom_components/askoheat_plus` is a symlink to the project folder
+  there. Don't click *Install* there, the Marketplace would write into the git
+  repo through the symlink.
+
 ## Open points (TODO)
 
 - **Listing in the official HACS default store:** in preparation (Andreas

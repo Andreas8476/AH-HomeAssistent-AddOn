@@ -1,4 +1,4 @@
-# 12 — Using the add-on
+# 12 — Using the integration
 
 *[Deutsche Version](../de/12_bedienung.md) (primary, authoritative)*
 

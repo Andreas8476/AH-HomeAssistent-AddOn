@@ -104,7 +104,10 @@ flowchart LR
 Version in `manifest.json` hochzählen, `CHANGELOG.md` abschließen, Tag setzen,
 auf **beide** Remotes pushen und auf GitHub ein Release veröffentlichen — der
 komplette Ablauf steht in [13_aktualisieren.md](13_aktualisieren.md)
-(Abschnitt "Für die Entwickler"). Die Prüfläufe (HACS-Action, hassfest)
+(Abschnitt "Für die Entwickler"). Seit Home Assistant 2026.11 ist HACS als **Marketplace** eingebaut; für Entwickler
+ändert sich nichts am Ablauf, der Katalog bleibt `hacs/default` und ASKOHEAT+ ist
+dort eingetragen (siehe [14_community.md](14_community.md)). Leitfaden:
+<https://contributors.home-assistant.io/marketplace/>. Die Prüfläufe (HACS-Action, hassfest)
 laufen automatisch über `.github/workflows/validate.yml`.
 
 > [!NOTE]

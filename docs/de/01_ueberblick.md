@@ -51,7 +51,7 @@ flowchart LR
 
 ## Aktueller Stand
 
-Aktuelle Version: **0.15.1** (siehe [CHANGELOG.md](../../CHANGELOG.md)).
+Aktuelle Version: **0.15.2** (siehe [CHANGELOG.md](../../CHANGELOG.md)).
 
 - [x] Lesen: Sensor-/Binary-Sensor-Entities, Config Flow über die UI, Polling
       von `gethome.json`, Sekundär-Endpunkte beim Start und per Button.

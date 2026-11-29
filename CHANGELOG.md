@@ -12,6 +12,24 @@ Ausführlichere, erzählende Projekt-Historie (inkl. Begründungen/Entscheidunge
 
 ## [Unreleased]
 
+## [0.15.2] - 2026-11-29
+
+### Dokumentation
+
+- Installation und Aktualisierung auf den **Marketplace** umgestellt: Seit Home
+  Assistant 2026.11 ist HACS eingebaut und heißt Marketplace (*Einstellungen →
+  Marketplace*, nicht in der Seitenleiste). ASKOHEAT+ steht seit der Aufnahme
+  in den Standard-Katalog (2026-11-02) direkt in der Suche, ohne
+  benutzerdefiniertes Repository und ohne GitHub-Anmeldung. Für Home Assistant
+  2026.10 und älter bleibt der HACS-Weg als Variante A2 beschrieben.
+- Neue Hinweise: Updates erscheinen unter *Einstellungen → Updates*, der
+  Neustart läuft über eine Reparatur; ASKOHEAT+ lässt sich nicht unter
+  *Einstellungen → Apps → Repositorys* hinzufügen (Integration, keine App).
+- Der Begriff "AddOn" in Überschriften und Texten ist durch "Integration"
+  ersetzt; "AddOn" steht nur noch im Namen des GitHub-Repositorys.
+- README: Schnellstart für beide Wege, Badge "Standard-Katalog".
+- `14_community.md`: Antrag als gemergt vermerkt, Nachtrag-Vorschlag fürs Forum.
+
 ## [0.15.1] - 2026-11-29
 
 ### Geändert

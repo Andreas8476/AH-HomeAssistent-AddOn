@@ -11,7 +11,7 @@ as a section of their own below it.
 | Where | Link | Date | Status |
 |---|---|---|---|
 | Home Assistant Community Forum (English), category "Share your Projects → Custom Integrations" | <https://community.home-assistant.io/t/askoheat-askoma-pv-heating-element-custom-integration-local-no-cloud/1030960> | 2026-10-29 | published, no replies yet (as of publication) |
-| HACS default store (listing requested) | <https://github.com/hacs/default/pull/12952> | 2026-10-29 | pull request open, waiting for review by the HACS maintainers |
+| HACS default store / Marketplace catalog | <https://github.com/hacs/default/pull/12952> | 2026-10-29 (merged 2026-11-02) | accepted, ASKOHEAT+ is in the default catalog |
 
 Further planned places (not done yet): German-language Home Assistant forum,
 photovoltaic forums (heating element/self-consumption section), a note to
@@ -22,7 +22,7 @@ Askoma asking them to link the project.
 - **Bugs and wishes:** preferably as an issue on GitHub
   (<https://github.com/Andreas8476/AH-HomeAssistent-AddOn/issues>).
 - **Forum and pull request:** check regularly for questions and answer
-  there. Don't change the pull request at `hacs/default` while it is running.
+  there. The pull request at `hacs/default` is done (merged), no further changes needed.
 - **For bugs/improvement requests coming from replies:** fix in the repo,
   publish a new release (see [13_updating.md](13_updating.md)).
 
@@ -62,26 +62,46 @@ The documentation is available in German and English. The integration was develo
 Questions, bugs and wishes are welcome here or as an issue on GitHub.
 ```
 
+### Follow-up for the published forum post (suggested)
+
+The published text above (2026-10-29) still says "custom repository". Since
+2026-11-02 ASKOHEAT+ is in the default catalog; a short reply under the post
+keeps it correct:
+
+> **Update:** ASKOHEAT+ is now in the default catalog. On Home Assistant 2026.11
+> and newer just open Settings → Marketplace, search for "ASKOHEAT+" and
+> install it; on 2026.10 or older, search for it in HACS. No custom repository
+> and no GitHub login needed. Current version: v0.15.2 (HTTP PUT JSON writes,
+> operating modes monitoring / manual / energy manager, mobile-friendly
+> dashboard).
+
 ## German text (for German forums, not published yet)
 
 **Title:** `ASKOHEAT+ (Askoma PV-Heizstab) in Home Assistant – lokal, ohne Cloud`
 
 The German text is in [the German version of this document](../de/14_community.md#deutschsprachiger-text-für-deutsche-foren-noch-nicht-veröffentlicht).
 
-## HACS default store
-
-> [!IMPORTANT]
-> Leave the pull request at `hacs/default` **unchanged** until the maintainers have decided, and
-> answer any questions there.
+## HACS default store (today: Marketplace catalog)
 
 - **Pull request:** <https://github.com/hacs/default/pull/12952> (entry
   `Andreas8476/AH-HomeAssistent-AddOn` in the file `integration`).
 - **Submitted:** 2026-10-29, with release v0.10.1 (created after the first
   green runs of the HACS action and hassfest, as the template requires).
-- **Next:** review by the HACS maintainers, turnaround not predictable. Once
-  accepted, ASKOHEAT+ appears directly in the HACS search without adding a
-  custom repository — then simplify [04_installation.md](04_installation.md)
-  accordingly.
+- **Accepted:** 2026-11-02, merged after review by frenck. ASKOHEAT+ has been
+  in the default catalog ever since. Users find it directly via the search in
+  the Marketplace (Home Assistant 2026.11 and newer) or in HACS (up to
+  2026.10), without adding a custom repository.
+  [04_installation.md](04_installation.md) has been adapted accordingly.
+- **Reviewer remark (non-blocking):** `docs/` and `product_pics/` did not
+  belong in the integration folder because they are copied on every
+  installation (about 2 MB). Done in v0.15.1, both now live in `docs/` in the
+  repo root.
+- **Further versions:** need no new request. Publishing a new GitHub release is
+  enough ([13_updating.md](13_updating.md)).
+- **Note:** since Home Assistant 2026.11 HACS is built in as the
+  **Marketplace** (developer guide:
+  <https://contributors.home-assistant.io/marketplace/>). The catalog remains
+  `hacs/default`.
 
 ## Adding a new place (template)
 

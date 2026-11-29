@@ -4,28 +4,86 @@
 
 Zwei Repositories, ein Stand: **[GitLab](https://gitlab.com/SyberAlf/ah-homeassistent-addon)**
 ist das Haupt-Repo, **[GitHub](https://github.com/Andreas8476/AH-HomeAssistent-AddOn)**
-ist ein öffentlicher Spiegel — nötig, weil **HACS ausschließlich öffentliche
+ist ein öffentlicher Spiegel — nötig, weil der **Marketplace (früher HACS) ausschließlich öffentliche
 GitHub-Repositories** unterstützt ("Only public repositories hosted on GitHub
 will be compatible with HACS.", laut offizieller HACS-Doku). Für die
-HACS-Installation unten immer die GitHub-URL verwenden.
+Installation immer die GitHub-URL verwenden.
 
-## Variante A: Installation über HACS (empfohlen für andere Nutzer)
+## Variante A: Installation über den Marketplace (empfohlen)
 
-Diese Variante ist komplett von vorn beschrieben — auch wenn du noch nie mit
-einem Terminal oder mit HACS gearbeitet hast:
-
-- **Schritt 1:** Terminal-Zugriff einrichten (nur falls noch nicht vorhanden)
-- **Schritt 2:** HACS installieren (nur falls noch nicht vorhanden)
-- **Schritt 3–5:** ASKOHEAT+ über HACS installieren und einrichten
-
-Der Ablauf im Überblick:
+Seit **Home Assistant 2026.11** ist HACS fest eingebaut und heißt
+**Marketplace**. ASKOHEAT+ steht im Standard-Katalog (aufgenommen im November
+2026), ein benutzerdefiniertes Repository oder eine GitHub-Anmeldung ist dafür
+**nicht** nötig. Hast du noch **Home Assistant 2026.10 oder älter**, nutze
+stattdessen [Variante A2 (HACS)](#variante-a2-installation-über-hacs-home-assistant-202610-oder-älter).
 
 ```mermaid
 flowchart LR
-    A["Terminal-Zugriff<br/>nur falls nötig"] --> B["HACS installieren<br/>nur falls nötig"] --> C["Benutzerdefiniertes<br/>Repository eintragen"] --> D["ASKOHEAT+<br/>herunterladen"] --> E["Home Assistant<br/>neu starten"] --> F["Integration<br/>einrichten"]
+    A["Einstellungen →<br/>Marketplace"] --> B["ASKOHEAT+<br/>suchen"] --> C["Installieren"] --> D["Integration<br/>einrichten"]
 ```
 
-### Schritt 1 — Terminal-Zugriff einrichten (falls noch nicht vorhanden)
+### ASKOHEAT+ installieren
+
+1. **Einstellungen → Marketplace** öffnen (der Eintrag liegt zwischen "Apps"
+   und "Dashboards", **nicht** in der Seitenleiste; nur Administratoren haben
+   Zugriff).
+2. Beim ersten Mal den Hinweis zu Community-Inhalten bestätigen ("I understand
+   the risks"). Solange das nicht bestätigt ist, kann Home Assistant nichts
+   installieren oder aktualisieren.
+3. Im Suchfeld **"ASKOHEAT+"** eingeben und den Eintrag öffnen.
+4. **Installieren** klicken, die Version im Dialog prüfen und noch einmal
+   **Installieren** bestätigen.
+5. Direkt danach öffnet sich der Einrichtungsdialog der Integration, weiter
+   mit [Einrichten](#einrichten-gilt-für-alle-installationsvarianten). Wenn du
+   ihn schließt, geht es später über **Einstellungen → Geräte & Dienste →
+   Integration hinzufügen → ASKOHEAT+**.
+
+> [!NOTE]
+> **Neustart:** Beim erstmaligen Installieren ist in der Regel kein Neustart
+> nötig. Bei **Updates** schon; der Marketplace legt dafür eine Reparatur an
+> (**Einstellungen → System → Reparaturen**), die Home Assistant auf Wunsch
+> neu startet (siehe [13_aktualisieren.md](13_aktualisieren.md)).
+
+> [!TIP]
+> **Keine GitHub-Anmeldung nötig:** Inhalte aus dem Katalog lassen sich ohne
+> GitHub-Verbindung installieren und aktualisieren. Die Verbindung brauchst du
+> nur, um eigene Repositories per Link hinzuzufügen.
+
+### Falls die Suche ASKOHEAT+ nicht findet
+
+Dann das Repository einmalig per Link hinzufügen (hier ist die
+GitHub-Verbindung nötig, der Marketplace führt dich durch die Anmeldung):
+
+1. **Einstellungen → Marketplace → Über Link hinzufügen** (oben rechts).
+2. **GitHub-Link:** `https://github.com/Andreas8476/AH-HomeAssistent-AddOn`
+3. Bei Nachfrage als **Typ** `Integration` wählen und **Hinzufügen** klicken.
+4. Das Repository öffnen und **Installieren** wählen.
+
+> [!WARNING]
+> **Achtung, nicht verwechseln:** Unter **Einstellungen → Apps →
+> Repositorys** funktioniert die URL **nicht**. Dort lassen sich nur
+> Supervisor-Apps eintragen (eigenständige Programme in einem Container,
+> z.B. evcc). ASKOHEAT+ ist trotz des Namens des GitHub-Repositorys eine
+> **Integration**, also Code, der direkt in Home Assistant läuft — und
+> Integrationen kommen über den **Marketplace** (bzw. HACS).
+
+## Variante A2: Installation über HACS (Home Assistant 2026.10 oder älter)
+
+Gilt nur für Home Assistant **bis 2026.10**. Ab 2026.11 ist HACS im
+Marketplace aufgegangen und lässt sich nicht mehr separat installieren (Home
+Assistant blockiert es). Die Variante ist komplett von vorn beschrieben, auch
+wenn du noch nie mit einem Terminal oder mit HACS gearbeitet hast:
+
+- **A2.1:** Terminal-Zugriff einrichten (nur falls noch nicht vorhanden)
+- **A2.2:** HACS installieren (nur falls noch nicht vorhanden)
+- **A2.3:** ASKOHEAT+ über HACS installieren
+
+```mermaid
+flowchart LR
+    A["Terminal-Zugriff<br/>nur falls nötig"] --> B["HACS installieren<br/>nur falls nötig"] --> C["ASKOHEAT+ in HACS<br/>suchen und herunterladen"] --> D["Home Assistant<br/>neu starten"] --> E["Integration<br/>einrichten"]
+```
+
+### A2.1 — Terminal-Zugriff einrichten (falls noch nicht vorhanden)
 
 Voraussetzung: dein Home Assistant läuft als **Home Assistant OS** oder
 **Supervised** (mit Add-on-Store). Prüfe das, indem du links in der
@@ -54,12 +112,12 @@ terminallose Alternative weiter unten.
    Kommandozeile direkt im Browser — dort im nächsten Schritt den
    HACS-Installationsbefehl eingeben.
 
-### Schritt 2 — HACS installieren (falls noch nicht vorhanden)
+### A2.2 — HACS installieren (falls noch nicht vorhanden)
 
 Falls in deiner Home Assistant Instanz unter **Einstellungen → Geräte &
 Dienste** noch kein "HACS" auftaucht:
 
-1. Im Terminal aus Schritt 1 (oder per SSH, falls du das bevorzugst) folgenden
+1. Im Terminal aus A2.1 (oder per SSH, falls du das bevorzugst) folgenden
    Befehl eingeben und mit Enter bestätigen:
    ```sh
    wget -O - https://get.hacs.xyz | bash -
@@ -88,34 +146,22 @@ Dienste** noch kein "HACS" auftaucht:
 
 Ausführliche, aktuelle Anleitung falls etwas abweicht: <https://hacs.xyz/docs/use/download/download/>.
 
-### Schritt 3 — ASKOHEAT+ als benutzerdefiniertes Repository hinzufügen
+### A2.3 — ASKOHEAT+ installieren
 
-HACS kennt dieses Projekt nicht automatisch (kein Eintrag im offiziellen
-HACS-Standard-Store) — es muss einmalig als **Custom Repository** eingetragen
-werden:
-
-> [!WARNING]
-> **Achtung, nicht verwechseln:** Unter **Einstellungen → Apps (Add-ons) →
-> Add-on Store → ⋮ → Repositorys** funktioniert die URL **nicht**. Dort
-> lassen sich nur Supervisor-Apps eintragen (eigenständige Programme in einem
-> Container, z.B. evcc). ASKOHEAT+ ist trotz des Projektnamens "AddOn" eine
-> **Integration**, also Code, der direkt in Home Assistant läuft — und
-> Integrationen kommen über **HACS**.
-
-1. In der Seitenleiste **HACS** öffnen.
-2. Oben rechts die drei Punkte (⋮) → **Benutzerdefinierte Repositories**
-   ("Custom repositories").
-3. **Repository-URL:** `https://github.com/Andreas8476/AH-HomeAssistent-AddOn`
-4. **Kategorie:** `Integration`
-5. **Hinzufügen** klicken.
-
-### Schritt 4 — Installieren
-
-1. In HACS nach **"ASKOHEAT+"** suchen (jetzt als Ergebnis sichtbar).
+1. In der Seitenleiste **HACS** öffnen und nach **"ASKOHEAT+"** suchen
+   (ASKOHEAT+ steht seit November 2026 im HACS-Standard-Katalog, ein
+   benutzerdefiniertes Repository ist nicht mehr nötig).
 2. Öffnen → **Herunterladen/Download** → aktuellste Version wählen → installieren.
 3. Home Assistant neu starten, wenn HACS danach fragt (`ha core restart`).
 
-### Schritt 5 — Einrichten (gilt für alle Installationsvarianten)
+> [!TIP]
+> Findet die HACS-Suche ASKOHEAT+ nicht (z.B. weil der Katalog noch nicht
+> aktualisiert ist), das Repository als **benutzerdefiniertes Repository**
+> eintragen: HACS → ⋮ (oben rechts) → **Benutzerdefinierte Repositories** →
+> URL `https://github.com/Andreas8476/AH-HomeAssistent-AddOn`, Kategorie
+> `Integration` → **Hinzufügen**. Danach wie oben suchen und herunterladen.
+
+## Einrichten (gilt für alle Installationsvarianten)
 
 1. **Einstellungen → Geräte & Dienste → Integration hinzufügen**.
 2. **"ASKOHEAT+"** suchen und auswählen.
@@ -154,7 +200,7 @@ ohne die Integration zu entfernen und neu einzurichten:
 
 Jeder ASKOHEAT+ wird als eigene Integrationsinstanz eingerichtet — einfach
 **Einstellungen → Geräte & Dienste → Integration hinzufügen → "ASKOHEAT+"**
-erneut durchlaufen (Schritt 5) mit der Adresse des zweiten Geräts. Danach für
+erneut durchlaufen (Abschnitt "Einrichten") mit der Adresse des zweiten Geräts. Danach für
 eine eigene Dashboard-Ansicht je Gerät:
 [`dashboard/generate_dashboard.py`](../../dashboard/generate_dashboard.py)
 ausführen, siehe [11_dashboard.md](11_dashboard.md).
@@ -169,14 +215,14 @@ das ist normales Home-Assistant-Verhalten.) Danach ggf.
 `generate_dashboard.py` erneut laufen lassen, damit die Ansicht des
 entfernten Geräts auch aus dem Dashboard verschwindet.
 
-## Variante B: Manuelle Installation (ohne HACS)
+## Variante B: Manuelle Installation (ohne Marketplace/HACS)
 
 1. Repository herunterladen (GitHub- oder GitLab-Link, z.B. "Download ZIP"
    bzw. `git clone`).
 2. Den Ordner `custom_components/askoheat_plus/` aus dem Repo nach
    `<HA-Konfigurationsordner>/custom_components/askoheat_plus/` kopieren.
 3. Home Assistant neu starten.
-4. Weiter wie oben ab "Schritt 5 — Einrichten".
+4. Weiter wie oben ab "Einrichten".
 
 ## Variante C: Lokale Entwicklung auf diesem Host (aktueller Stand)
 
@@ -186,7 +232,7 @@ für diesen Host ist nichts zu installieren, nur:
 
 1. `ha core check` (Konfiguration validieren)
 2. `ha core restart`
-3. Weiter wie oben ab "Schritt 5 — Einrichten"
+3. Weiter wie oben ab "Einrichten"
 
 ## Voraussetzungen
 
@@ -194,8 +240,10 @@ für diesen Host ist nichts zu installieren, nur:
   (Standardport 80), keine Authentifizierung notwendig.
 - Keine zusätzlichen Python-Pakete (`requirements: []` im Manifest) — es wird
   nur die von Home Assistant bereits mitgebrachte `aiohttp`-Bibliothek genutzt.
-- Für Variante A (HACS), falls HACS noch nicht installiert ist: ein
-  Terminal-Add-on ("Advanced SSH & Web Terminal" o.ä., aus dem Add-on-Store)
-  **oder** Zugriff auf den "File editor"/Samba für die terminallose
-  Alternative — plus ein GitHub-Konto zur HACS-Anmeldung (unabhängig vom
-  eigenen ASKOHEAT+-Repo). Ist HACS schon installiert, entfällt das.
+- Für Variante A (Marketplace, Home Assistant 2026.11 oder neuer): nichts
+  Weiteres, auch kein GitHub-Konto (nur für eigene Repositories per Link).
+- Für Variante A2 (HACS, Home Assistant 2026.10 oder älter), falls HACS noch
+  nicht installiert ist: ein Terminal-Add-on ("Advanced SSH & Web Terminal"
+  o.ä., aus dem Add-on-Store) **oder** Zugriff auf den "File editor"/Samba für
+  die terminallose Alternative — plus ein GitHub-Konto zur HACS-Anmeldung
+  (unabhängig vom eigenen ASKOHEAT+-Repo). Ist HACS schon installiert, entfällt das.

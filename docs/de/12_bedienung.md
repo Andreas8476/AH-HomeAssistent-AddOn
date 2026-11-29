@@ -1,4 +1,4 @@
-# 12 — Bedienung des AddOns
+# 12 — Bedienung der Integration
 
 *[English version](../en/12_usage.md)*
 

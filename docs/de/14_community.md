@@ -11,7 +11,7 @@ Tabelle und darunter als eigenen Abschnitt eintragen.
 | Wo | Link | Datum | Status |
 |---|---|---|---|
 | Home Assistant Community Forum (englisch), Kategorie "Share your Projects → Custom Integrations" | <https://community.home-assistant.io/t/askoheat-askoma-pv-heating-element-custom-integration-local-no-cloud/1030960> | 2026-10-29 | veröffentlicht, noch keine Antworten (Stand Veröffentlichung) |
-| HACS-Standard-Store (Aufnahme beantragt) | <https://github.com/hacs/default/pull/12952> | 2026-10-29 | Pull Request offen, wartet auf Review der HACS-Maintainer |
+| HACS-Standard-Store / Marketplace-Katalog | <https://github.com/hacs/default/pull/12952> | 2026-10-29 (gemergt 2026-11-02) | aufgenommen, ASKOHEAT+ ist im Standard-Katalog |
 
 Weitere geplante Orte (noch nicht umgesetzt): deutschsprachiges
 Home-Assistant-Forum, Photovoltaik-Foren (Bereich Heizstab/Eigenverbrauch),
@@ -22,8 +22,8 @@ Hinweis an Askoma mit der Bitte um Verlinkung.
 - **Fehler und Wünsche:** am liebsten als Issue auf GitHub
   (<https://github.com/Andreas8476/AH-HomeAssistent-AddOn/issues>).
 - **Forum und Pull Request:** regelmäßig nach Rückfragen schauen und dort
-  antworten. Die Pull Request bei `hacs/default` nicht mehr verändern,
-  solange sie läuft.
+  antworten. Die Pull Request bei `hacs/default` ist abgeschlossen (gemergt),
+  sie muss nicht mehr verändert werden.
 - **Bei Fehlern/Verbesserungswünschen aus den Antworten:** im Repo beheben,
   neues Release veröffentlichen (siehe [13_aktualisieren.md](13_aktualisieren.md)).
 
@@ -64,6 +64,19 @@ The documentation is available in German and English. The integration was develo
 Questions, bugs and wishes are welcome here or as an issue on GitHub.
 ```
 
+### Nachtrag zum veröffentlichten Forumsbeitrag (Vorschlag)
+
+Der oben veröffentlichte Text (2026-10-29) nennt noch das benutzerdefinierte
+Repository. Seit 2026-11-02 steht ASKOHEAT+ im Standard-Katalog; eine kurze
+Antwort unter dem Beitrag hält ihn aktuell (englisch, wie der Beitrag):
+
+> **Update:** ASKOHEAT+ is now in the default catalog. On Home Assistant 2026.11
+> and newer just open Settings → Marketplace, search for "ASKOHEAT+" and
+> install it; on 2026.10 or older, search for it in HACS. No custom repository
+> and no GitHub login needed. Current version: v0.15.2 (HTTP PUT JSON writes,
+> operating modes monitoring / manual / energy manager, mobile-friendly
+> dashboard).
+
 ## Deutschsprachiger Text (für deutsche Foren, noch nicht veröffentlicht)
 
 **Titel:** `ASKOHEAT+ (Askoma PV-Heizstab) in Home Assistant – lokal, ohne Cloud`
@@ -81,7 +94,7 @@ ich habe eine Integration für den **ASKOHEAT+ PV-Heizstab von Askoma** gebaut u
 - Fertiges Dashboard mit Bildern des Heizstabs und Verlaufsgrafen, automatisch pro Gerät erzeugt
 - Mehrere Geräte gleichzeitig
 
-**Installation:** über HACS als benutzerdefiniertes Repository (die Schritt-für-Schritt-Anleitung liegt im Repo, auch für Einsteiger). Updates meldet HACS wie gewohnt. Für den HACS-Standard-Store ist die Aufnahme beantragt.
+**Installation:** über den Marketplace (in Home Assistant ab 2026.11 eingebaut, früher HACS): einfach nach „ASKOHEAT+“ suchen und installieren, ASKOHEAT+ steht im Standard-Katalog. Bis Home Assistant 2026.10 funktioniert die Suche genauso in HACS. Updates erscheinen wie gewohnt unter Einstellungen → Updates. Die Schritt-für-Schritt-Anleitung liegt im Repo, auch für Einsteiger.
 
 **Getestet** mit zwei Geräten (ein Flansch-Heizstab mit 19 Stufen und eine 5,2-kW-Variante). Über Rückmeldungen mit anderen Modellen freue ich mich besonders.
 
@@ -92,20 +105,26 @@ Die Doku gibt es auf Deutsch und Englisch. Die Integration habe ich mit Unterst�
 Fragen, Fehler und Wünsche gern hier oder als Issue auf GitHub.
 ```
 
-## HACS-Standard-Store
-
-> [!IMPORTANT]
-> Die Pull Request bei `hacs/default` bis zur Entscheidung der Maintainer **nicht mehr verändern**
-> und auf Rückfragen dort antworten.
+## HACS-Standard-Store (heute: Marketplace-Katalog)
 
 - **Pull Request:** <https://github.com/hacs/default/pull/12952> (Eintrag
   `Andreas8476/AH-HomeAssistent-AddOn` in der Datei `integration`).
 - **Eingereicht:** 2026-10-29, mit Release v0.10.1 (nach den ersten grünen
   Läufen von HACS-Action und hassfest erstellt, wie es die Vorlage verlangt).
-- **Danach:** Review der HACS-Maintainer, Dauer nicht planbar. Nach der
-  Aufnahme erscheint ASKOHEAT+ direkt in der HACS-Suche, ohne dass man ein
-  benutzerdefiniertes Repository eintragen muss — dann
-  [04_installation.md](04_installation.md) entsprechend vereinfachen.
+- **Aufgenommen:** 2026-11-02, gemergt nach dem Review von frenck. ASKOHEAT+
+  steht seitdem im Standard-Katalog. Nutzer finden es direkt über die Suche im
+  Marketplace (Home Assistant ab 2026.11) bzw. in HACS (bis 2026.10), ohne ein
+  benutzerdefiniertes Repository einzutragen. [04_installation.md](04_installation.md)
+  ist entsprechend angepasst.
+- **Anmerkung des Reviewers (nicht blockierend):** `docs/` und `product_pics/`
+  gehörten nicht in den Integrationsordner, weil sie bei jeder Installation
+  mitkopiert werden (rund 2 MB). Umgesetzt in v0.15.1, beides liegt jetzt in
+  `docs/` im Repo-Root.
+- **Weitere Versionen:** brauchen keine neue Anfrage. Es genügt, ein neues
+  GitHub-Release zu veröffentlichen ([13_aktualisieren.md](13_aktualisieren.md)).
+- **Hinweis:** Seit Home Assistant 2026.11 ist HACS als **Marketplace** eingebaut
+  (Entwicklerleitfaden: <https://contributors.home-assistant.io/marketplace/>).
+  Der Katalog bleibt `hacs/default`.
 
 ## Neuen Ort eintragen (Vorlage)
 
