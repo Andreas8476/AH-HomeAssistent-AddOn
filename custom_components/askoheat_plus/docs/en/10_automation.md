@@ -50,7 +50,7 @@ How the built-in link works:
 flowchart LR
     SRC["Source sensor<br/>meter or inverter"] -->|"state change"| L["link.py<br/>state listener"]
     L -->|"number.set_value"| N["number feed-in value<br/>or load setpoint"]
-    N -->|"HTTP, with keep-alive<br/>every 45 s"| D["ASKOHEAT+"]
+    N -->|"HTTP, with keep-alive<br/>every 15 s"| D["ASKOHEAT+"]
     SET["Selection in the dashboard<br/>or under Configure"] -.->|"save options,<br/>integration reloads"| L
 ```
 
@@ -87,7 +87,7 @@ File in the repo: [`blueprints/askoheat_plus_feedin_from_meter.yaml`](../../../.
   the (rounded) sensor value.
 
 No repetition logic of its own in the blueprint — the integration's
-keep-alive already handles that (every 45s, as long as the value is `≠ 0`).
+keep-alive already handles that (every 15s, as long as the value is `≠ 0`).
 
 ## Notes
 

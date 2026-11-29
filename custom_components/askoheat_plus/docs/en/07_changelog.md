@@ -546,6 +546,16 @@ project).
   simulated server.
 - New sensors `control_connection` and `control_connection_info`.
 
+## 2026-11-29 — v0.12.0: permanently "connected", permanent heartbeat
+
+- The `connected` display lasts only 22 s; keep-alive is therefore 15 s
+  instead of 45 s.
+- The firmware knows PTH wizard type 1039 "Home Assistant" (energy manager,
+  `isEM`). As energy manager HA must send continuously (timeouts 70 s/140 s,
+  firmware `831_timeout-konzept.md`). New option **Permanent heartbeat**
+  (default off) also keeps sending the value `0`; details and risk (overwrites
+  setpoints from other controllers) in [02_api-reference.md](02_api-reference.md).
+
 ## Open points (TODO)
 
 - **Listing in the official HACS default store:** in preparation (Andreas

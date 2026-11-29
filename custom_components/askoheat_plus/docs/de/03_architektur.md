@@ -126,7 +126,7 @@ flowchart TB
     subgraph W1["Weg 1: PUT JSON (Rückfall GET) mit Keep-Alive"]
         N1["number.py<br/>Heizstufe, Leistungsvorgabe,<br/>Einspeisewert"] --> C1["PUT /set mit JSON<br/>Rückfall: GET command"]
         C1 --> R1["Refresh, der nächste Poll<br/>zeigt den Ist-Zustand"]
-        N1 -.->|"alle 45 s, solange Wert ungleich 0"| C1
+        N1 -.->|"alle 15 s, solange Wert ungleich 0<br/>(mit Dauer-Heartbeat auch bei 0)"| C1
     end
     subgraph W2["Weg 2: Installer-Einstellungen mit eigenem Wert"]
         N2["number.py und time.py"] --> P2["POST /server1/"]
@@ -165,7 +165,7 @@ Gerät nicht erreichbar).
 > [!IMPORTANT]
 > **Keep-Alive (nur Weg 1):** solange ein gesetzter Wert `≠ 0` ist, hält jede
 > Number-Entity zusätzlich einen eigenen `async_track_time_interval`-Timer (alle
-> 45s), der denselben Befehl erneut sendet — verhindert den vom Hersteller
+> 15s), der denselben Befehl erneut sendet — verhindert den vom Hersteller
 > dokumentierten 60s-Auto-Verfall. Timer lebt pro Entity-Instanz
 > (`_unsub_keepalive`), wird bei `0` oder `async_will_remove_from_hass`
 > gestoppt. Die Wege 2 und 3 verfallen nicht, dort ist kein Keep-Alive nötig.

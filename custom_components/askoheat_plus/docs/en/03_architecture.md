@@ -127,7 +127,7 @@ flowchart TB
     subgraph W1["Path 1: PUT JSON (GET fallback) with keep-alive"]
         N1["number.py<br/>heater step, load setpoint,<br/>feed-in value"] --> C1["PUT /set with JSON<br/>fallback: GET command"]
         C1 --> R1["Refresh, the next poll<br/>shows the actual state"]
-        N1 -.->|"every 45 s while value is not 0"| C1
+        N1 -.->|"every 15 s while value is not 0<br/>(also at 0 with permanent heartbeat)"| C1
     end
     subgraph W2["Path 2: installer settings with their own value"]
         N2["number.py and time.py"] --> P2["POST /server1/"]
@@ -165,7 +165,7 @@ are passed on to the UI as `HomeAssistantError` (e.g. device unreachable).
 > [!IMPORTANT]
 > **Keep-alive (path 1 only):** as long as a set value is `≠ 0`, each number
 > entity additionally holds its own `async_track_time_interval` timer (every
-> 45s) that resends the same command — preventing the 60s auto-expiry
+> 15s) that resends the same command — preventing the 60s auto-expiry
 > documented by the manufacturer. The timer lives per entity instance
 > (`_unsub_keepalive`) and is stopped at `0` or `async_will_remove_from_hass`.
 > Paths 2 and 3 do not expire, so no keep-alive is needed there. Details:

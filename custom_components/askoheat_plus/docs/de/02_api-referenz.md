@@ -129,7 +129,7 @@ Textbefehl per GET dagegen nur als `BROWSER CMD not connected`.
   ohne `/set`), schaltet der Client für die Sitzung auf die GET-Befehle um
   (`put_supported` = `False`). Andere Fehler (z.B. 503 "UPDATE IN PROGRESS")
   lösen **keinen** Rückfall aus, sondern einen Fehler in der UI.
-- Der Keep-Alive (45 s) bleibt unverändert, auch PUT-Vorgaben verfallen.
+- Der Keep-Alive läuft auch bei PUT (Vorgaben verfallen weiter), seit v0.12.0 alle 15 s statt 45 s, siehe unten.
 - Live geprüft am 2026-11-29 gegen 5.3.ek und ANE.acn: beide antworten mit
   200 und zeigen danach `HTTP PUT JSON connected`. Notbetrieb (`on`/`off`) hat
   keine PUT-Entsprechung und bleibt GET.
@@ -156,7 +156,7 @@ Implementiert in `api.py` (`AskoheatApiClient.async_send_bare_command`) und
 
 Jede Number-Entity (`number.py`) merkt sich daher den zuletzt gesendeten Wert
 und sendet ihn per `async_track_time_interval` alle
-`NUMBER_KEEPALIVE_INTERVAL` (Default **45 Sekunden**, sicher unter dem
+`NUMBER_KEEPALIVE_INTERVAL` (Default **15 Sekunden**, sicher unter dem
 60s-Fenster) automatisch erneut — solange der Wert `≠ 0` ist. Wird der Wert
 auf `0` gesetzt (oder die Entity entfernt/Integration entladen), stoppt der
 Keep-Alive sofort. Ein per Home Assistant gesetzter Wert bleibt damit aktiv,
@@ -164,6 +164,27 @@ bis er explizit geändert wird — keine manuelle Wiederholung/Automation für
 den reinen Erhalt nötig. Für die automatische **Herkunft** des
 Einspeisewerts (z.B. aus einem Zähler/Wechselrichter) siehe
 [10_automatisierung.md](10_automatisierung.md).
+
+### Anzeige "connected" und Dauer-Heartbeat (seit v0.12.0)
+
+Das Gerät zeigt `HTTP PUT JSON connected` nur, wenn in den letzten **22 s** ein
+JSON-Heizbefehl kam. Deshalb sendet der Keep-Alive jetzt alle **15 s** (vorher
+45 s, dazwischen stand `not connected`).
+
+Ist am Gerät der PTH-Wizard **"Home Assistant"** (Typ 1039) gewählt, ist HA
+dessen Energiemanager und muss dauerhaft senden: Ohne Vorgabe schaltet das
+Gerät nach `COMMUNICATION_TIMEOUT_HEATER_OFF` (Standard 70 s) die Heizung aus
+und startet nach `COMMUNICATION_TIMEOUT_RESET` (Standard 140 s) neu.
+Der Wert `0` ist beim Einspeisewert gültig ("Netz ausgeglichen"), würde aber
+ohne Zusatz nicht weitergesendet.
+
+Dafür gibt es im Options-Flow (Integration → Konfigurieren) die Option
+**Dauer-Heartbeat** (Standard aus): Dann sendet jede Number-Entity den zuletzt
+von HA gesetzten Wert **auch bei 0** alle 15 s weiter (`number.py`,
+`_keepalive_wanted`). Gesendet wird erst, nachdem HA selbst einen Wert gesetzt
+hat (z.B. durch die Verknüpfung mit dem Zähler, die beim Start synchronisiert).
+Achtung: `0` auf den gemeinsamen Registern überschreibt Vorgaben anderer Regler
+(Modbus); die Option nur aktivieren, wenn HA der alleinige Regler ist.
 
 Wertebereiche der Number-Entities: Ziel-Heizstufe `0`–`NUMBER_OF_STEPS`
 (dynamisch vom Gerät, Fallback 19), Leistungsvorgabe `0`–`MAX_POWER`

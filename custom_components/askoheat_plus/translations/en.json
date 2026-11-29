@@ -276,7 +276,11 @@
         "description": "Optional: automatically take the feed-in value and/or load setpoint from another entity (e.g. a meter/inverter sensor). Leave empty for purely manual control.",
         "data": {
           "feedin_source_entity_id": "Feed-in value automatically from",
-          "setpoint_source_entity_id": "Load setpoint automatically from"
+          "setpoint_source_entity_id": "Load setpoint automatically from",
+          "heartbeat": "Permanent heartbeat (keep sending value 0)"
+        },
+        "data_description": {
+          "heartbeat": "For use with the \"Home Assistant\" wizard on the ASKOHEAT+: HA resends the last set value every 15 s even at 0, so the device permanently shows \"connected\" and does not switch off. Caution: overwrites setpoints from other controllers (e.g. via Modbus) once HA has set a value."
         }
       }
     }

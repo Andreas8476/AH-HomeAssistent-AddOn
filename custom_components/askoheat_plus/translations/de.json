@@ -276,7 +276,11 @@
         "description": "Optional: Einspeisewert und/oder Leistungsvorgabe automatisch aus einer anderen Entity übernehmen (z.B. einem Zähler-/Wechselrichter-Sensor). Leer lassen für rein manuelle Steuerung.",
         "data": {
           "feedin_source_entity_id": "Einspeisewert automatisch aus",
-          "setpoint_source_entity_id": "Leistungsvorgabe automatisch aus"
+          "setpoint_source_entity_id": "Leistungsvorgabe automatisch aus",
+          "heartbeat": "Dauer-Heartbeat (auch Wert 0 weitersenden)"
+        },
+        "data_description": {
+          "heartbeat": "Für den Betrieb mit Wizard \"Home Assistant\" am ASKOHEAT+: HA sendet den zuletzt gesetzten Wert alle 15 s auch bei 0 erneut, damit das Gerät dauerhaft \"connected\" zeigt und nicht abschaltet. Achtung: überschreibt Vorgaben anderer Regler (z.B. per Modbus), sobald HA einen Wert gesetzt hat."
         }
       }
     }

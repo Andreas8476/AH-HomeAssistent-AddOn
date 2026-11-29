@@ -51,7 +51,7 @@ So funktioniert die eingebaute Verknüpfung:
 flowchart LR
     SRC["Quell-Sensor<br/>Zähler oder Wechselrichter"] -->|"Zustandsänderung"| L["link.py<br/>State-Listener"]
     L -->|"number.set_value"| N["number Einspeisewert<br/>bzw. Leistungsvorgabe"]
-    N -->|"HTTP, mit Keep-Alive<br/>alle 45 s"| D["ASKOHEAT+"]
+    N -->|"HTTP, mit Keep-Alive<br/>alle 15 s"| D["ASKOHEAT+"]
     SET["Auswahl im Dashboard<br/>oder unter Konfigurieren"] -.->|"Optionen speichern,<br/>Integration lädt neu"| L
 ```
 
@@ -89,7 +89,7 @@ Datei im Repo: [`blueprints/askoheat_plus_feedin_from_meter.yaml`](../../../../b
   dem (gerundeten) Sensorwert.
 
 Keine eigene Wiederholungslogik in der Blueprint — das erledigt das
-Keep-Alive der Integration bereits (alle 45s, solange der Wert `≠ 0` ist).
+Keep-Alive der Integration bereits (alle 15s, solange der Wert `≠ 0` ist).
 
 ## Hinweise
 

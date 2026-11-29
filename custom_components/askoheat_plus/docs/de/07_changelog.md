@@ -550,6 +550,15 @@ kurz auf dieses Projekt).
   simulierten Server getestet.
 - Neue Sensoren `control_connection` und `control_connection_info`.
 
+## 2026-11-29 — v0.12.0: Dauerhaft "connected", Dauer-Heartbeat
+
+- Anzeige `connected` hält nur 22 s; Keep-Alive daher 15 s statt 45 s.
+- Firmware kennt den PTH-Wizard-Typ 1039 "Home Assistant" (Energiemanager,
+  `isEM`). Als Energiemanager muss HA dauerhaft senden (Timeouts 70 s/140 s,
+  `831_timeout-konzept.md` der Firmware). Neue Option **Dauer-Heartbeat**
+  (Standard aus) sendet auch den Wert `0` weiter, Details und Risiko
+  (überschreibt Vorgaben anderer Regler) in [02_api-referenz.md](02_api-referenz.md).
+
 ## Offene Punkte (ToDo)
 
 - **Aufnahme in den offiziellen HACS-Standard-Store:** in Vorbereitung

@@ -64,13 +64,24 @@ LOAD_FEEDIN_MAX = 32767
 
 # Das Gerät setzt einen geschriebenen Wert ~60s nach dem letzten Schreiben
 # automatisch zurück, wenn ihn niemand erneut sendet. Number-Entities senden
-# den letzten Wert in diesem Intervall (sicher unter 60s) erneut, solange er
-# ungleich null ist. Deckt sich mit dem herstellerseitig dokumentierten
-# Verhalten, dass ein steuerndes Gerät genau das tun soll — anders als bei
-# der Lese-Abfrage sind regelmäßige erneute Sendungen hier unbedenklich.
-NUMBER_KEEPALIVE_INTERVAL = 45
+# den letzten Wert in diesem Intervall erneut, solange er ungleich null ist
+# (oder der Dauer-Heartbeat aktiv ist, siehe CONF_HEARTBEAT). Deckt sich mit
+# dem herstellerseitig dokumentierten Verhalten, dass ein steuerndes Gerät
+# genau das tun soll — anders als bei der Lese-Abfrage sind regelmäßige
+# erneute Sendungen hier unbedenklich. 15s statt früher 45s, weil das Gerät
+# "connected" (TCP_CONNECTION) nur 22s nach dem letzten JSON-Heizbefehl
+# anzeigt; bei 45s stand die Anzeige zwischen zwei Sendungen auf "not connected".
+NUMBER_KEEPALIVE_INTERVAL = 15
 
 # Options-Flow-Schlüssel: optionale Quell-Entity, deren Zustand automatisch
 # in die jeweilige Number-Entity übernommen wird (siehe link.py).
 CONF_FEEDIN_SOURCE_ENTITY_ID = "feedin_source_entity_id"
 CONF_SETPOINT_SOURCE_ENTITY_ID = "setpoint_source_entity_id"
+
+# Options-Flow: Dauer-Heartbeat. Ist er an, sendet jede Number-Entity ihren
+# zuletzt von HA gesetzten Wert auch bei 0 weiter (statt nur bei ungleich 0).
+# Gedacht für den Betrieb mit Wizard "Home Assistant": HA ist dann der
+# Energiemanager und muss dauerhaft senden, sonst schaltet das Gerät nach
+# COMMUNICATION_TIMEOUT_HEATER_OFF (70s) ab. Standard aus, da 0 auf den
+# gemeinsamen Registern Vorgaben anderer Regler überschreiben würde.
+CONF_HEARTBEAT = "heartbeat"

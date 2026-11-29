@@ -72,7 +72,7 @@ Zeigen den aktuellen Sollwert (`SET_INPUTS.*` aus `gethome.json`) an **und**
 setzen ihn beim Ändern per HTTP PUT mit JSON auf `/set` (Rückfall auf die in
 [02_api-referenz.md](02_api-referenz.md) dokumentierten Inline-Command-Endpunkte
 bei älterer Firmware). **Keep-Alive eingebaut:** solange der
-gesetzte Wert `≠ 0` ist, wird er automatisch alle 45s erneut gesendet, damit
+gesetzte Wert `≠ 0` ist, wird er automatisch alle 15s erneut gesendet, damit
 er nicht dem geräteseitigen 60s-Verfall zum Opfer fällt — kein manuelles
 Nachsetzen nötig. Bei `0` stoppt das Keep-Alive automatisch.
 

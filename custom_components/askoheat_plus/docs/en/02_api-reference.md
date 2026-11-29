@@ -128,7 +128,7 @@ text command via GET only shows as `BROWSER CMD not connected`.
   without `/set`), the client switches to the GET commands for the session
   (`put_supported` = `False`). Other errors (e.g. 503 "UPDATE IN PROGRESS")
   do **not** trigger the fallback but show an error in the UI.
-- The keep-alive (45 s) is unchanged; PUT values expire as well.
+- The keep-alive also runs for PUT (values still expire), every 15 s since v0.12.0 instead of 45 s, see below.
 - Verified live on 2026-11-29 against 5.3.ek and ANE.acn: both answer 200 and
   afterwards show `HTTP PUT JSON connected`. Emergency mode (`on`/`off`) has no
   PUT equivalent and stays GET.
@@ -155,13 +155,34 @@ Implemented in `api.py` (`AskoheatApiClient.async_send_bare_command`) and
 
 Each number entity (`number.py`) therefore remembers the last value it sent
 and automatically resends it via `async_track_time_interval` every
-`NUMBER_KEEPALIVE_INTERVAL` (default **45 seconds**, safely under the 60s
+`NUMBER_KEEPALIVE_INTERVAL` (default **15 seconds**, safely under the 60s
 window) — for as long as the value is `≠ 0`. If the value is set to `0` (or
 the entity is removed/the integration unloaded), the keep-alive stops
 immediately. A value set through Home Assistant therefore stays active until
 explicitly changed — no manual repetition/automation needed just to keep it
 alive. For the automatic **source** of the feed-in value (e.g. from a
 meter/inverter) see [10_automation.md](10_automation.md).
+
+### "connected" display and permanent heartbeat (since v0.12.0)
+
+The device shows `HTTP PUT JSON connected` only if a JSON heating command
+arrived within the last **22 s**. The keep-alive therefore now sends every
+**15 s** (previously 45 s, which showed `not connected` in between).
+
+If the device's PTH wizard is set to **"Home Assistant"** (type 1039), HA is
+its energy manager and must send continuously: without a setpoint the device
+switches the heater off after `COMMUNICATION_TIMEOUT_HEATER_OFF` (default 70 s)
+and restarts after `COMMUNICATION_TIMEOUT_RESET` (default 140 s). The value `0`
+is valid for the feed-in value ("grid balanced") but would otherwise not be
+resent.
+
+For this the options flow (integration → Configure) has the option
+**Permanent heartbeat** (default off): each number entity then resends the last
+value set by HA **even at 0** every 15 s (`number.py`, `_keepalive_wanted`).
+Sending only starts once HA itself has set a value (e.g. via the meter link,
+which syncs at startup). Caution: `0` on the shared registers overwrites
+setpoints from other controllers (Modbus); enable only if HA is the sole
+controller.
 
 Value ranges of the number entities: target heater step `0`–`NUMBER_OF_STEPS`
 (dynamic from the device, fallback 19), load setpoint `0`–`MAX_POWER`

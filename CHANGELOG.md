@@ -12,6 +12,20 @@ Ausführlichere, erzählende Projekt-Historie (inkl. Begründungen/Entscheidunge
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-11-29
+
+### Geändert
+
+- Keep-Alive der Number-Entities alle 15 s statt 45 s, damit das Gerät
+  dauerhaft `HTTP PUT JSON connected` anzeigt (die Anzeige hält nur 22 s).
+
+### Hinzugefügt
+
+- Option **Dauer-Heartbeat** (Options-Flow, Standard aus): sendet den zuletzt
+  von HA gesetzten Wert auch bei `0` weiter. Für den Betrieb mit PTH-Wizard
+  "Home Assistant" am Gerät, wo HA der Energiemanager ist und dauerhaft senden
+  muss (sonst Heizung aus nach 70 s, Neustart nach 140 s).
+
 ## [0.11.0] - 2026-11-29
 
 ### Geändert

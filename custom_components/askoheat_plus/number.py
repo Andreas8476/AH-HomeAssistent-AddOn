@@ -27,6 +27,7 @@ from .const import (
     CMD_HEATER_STEP,
     CMD_LOAD_FEEDIN,
     CMD_LOAD_SETPOINT,
+    CONF_HEARTBEAT,
     JSON_HEATER_STEP,
     JSON_LOAD_FEEDIN,
     JSON_LOAD_SETPOINT,
@@ -113,7 +114,8 @@ class AskoheatNumber(AskoheatEntity, NumberEntity):
     Verhalten — ein steuerndes Gerät soll kontinuierlich weitersenden). Diese
     Entity sendet den zuletzt gesetzten Wert alle NUMBER_KEEPALIVE_INTERVAL
     Sekunden erneut, solange er ungleich null ist, und stoppt, sobald er auf 0
-    gesetzt wird (oder die Entity entfernt wird). Siehe docs/de/02_api-referenz.md.
+    gesetzt wird (oder die Entity entfernt wird) — außer der Dauer-Heartbeat
+    (Option CONF_HEARTBEAT) ist an, dann wird auch 0 weitergesendet. Siehe docs/de/02_api-referenz.md.
     """
 
     entity_description: AskoheatNumberEntityDescription
@@ -151,7 +153,7 @@ class AskoheatNumber(AskoheatEntity, NumberEntity):
         await self._async_send(value)
         self._last_set_value = value
         self.async_write_ha_state()
-        if value:
+        if self._keepalive_wanted():
             self._start_keepalive()
         else:
             self._stop_keepalive()
@@ -169,6 +171,19 @@ class AskoheatNumber(AskoheatEntity, NumberEntity):
                 f"Could not set {self.entity_description.key} on ASKOHEAT+: {err}"
             ) from err
 
+    def _keepalive_wanted(self) -> bool:
+        """Ob der zuletzt gesetzte Wert weitergesendet werden soll.
+
+        Immer bei Wert ungleich 0; bei 0 nur mit aktivem Dauer-Heartbeat
+        (Option CONF_HEARTBEAT), sofern HA überhaupt schon einen Wert gesetzt hat.
+        """
+        if self._last_set_value is None:
+            return False
+        if self._last_set_value:
+            return True
+        entry = self.coordinator.config_entry
+        return bool(entry is not None and entry.options.get(CONF_HEARTBEAT, False))
+
     def _start_keepalive(self) -> None:
         self._stop_keepalive()
         self._unsub_keepalive = async_track_time_interval(
@@ -181,7 +196,7 @@ class AskoheatNumber(AskoheatEntity, NumberEntity):
             self._unsub_keepalive = None
 
     async def _async_keepalive_tick(self, _now: datetime) -> None:
-        if not self._last_set_value:
+        if not self._keepalive_wanted():
             self._stop_keepalive()
             return
         try:
