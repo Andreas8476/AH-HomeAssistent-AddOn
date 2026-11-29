@@ -577,6 +577,16 @@ kurz auf dieses Projekt).
 - Dashboard: Karte "Betriebsart" mit Auswahl und Erklärung der aktiven Stufe.
   Details: [02_api-referenz.md](02_api-referenz.md).
 
+## 2026-11-29 — v0.15.0: Dashboard als Sections-Ansicht, Vorschau-Werkzeug
+
+- Auf Andreas' Hinweis (Smartphone: Bilder und Spalten kaum lesbar): Umbau auf
+  `type: sections`, neue Karte "Senden an den ASKOHEAT+" mit allen
+  Sendebefehlen plus "Alle Werte (Details)" im Abschnitt Steuerung,
+  Statuskacheln oben, Bilder nur auf breiten Bildschirmen.
+- `dashboard/preview.py` (Chromium + Playwright) für Screenshots; Chromium und
+  Node.js sind auf dem Host installiert. Die visuelle Prüfung gegen das echte
+  Dashboard braucht ein vom Nutzer angelegtes langlebiges Zugangstoken.
+
 ## Offene Punkte (ToDo)
 
 - **Aufnahme in den offiziellen HACS-Standard-Store:** in Vorbereitung

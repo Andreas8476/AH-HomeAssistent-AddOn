@@ -23,26 +23,30 @@ positioning live values as overlay labels directly on the image:
   list (in case the image overlays fail to load, or you just prefer a
   table).
 
-**Column layout (per Andreas' sketch, 2026-09-26):** three columns side by
-side instead of the default masonry arrangement (which only balances cards
-by height, with no fixed column assignment). Left: the fallback table.
-Middle: the heating-element image (card 1) on top, directly below it the
-meter-cabinet image (card 2) — both in one `vertical-stack`. Right: the two
-history graphs, also in a `vertical-stack`. Implemented via
-`type: horizontal-stack` with three `cards` entries (the middle and right
-columns each a nested `type: vertical-stack`) — the only Lovelace card
-types that guarantee an exact column position instead of a pure
-height-balancing heuristic.
+**Layout (since v0.15.0, sections view):** every device view is a
+`type: sections` view with at most three columns. On a smartphone the sections
+stack automatically, on the desktop they sit side by side:
 
-> [!IMPORTANT]
-> **the view needs `type: panel`:** the default masonry view
-> treats every top-level card (even a `horizontal-stack`) as *one* card and
-> caps it at a single masonry column width (default ~500px) — with only one
-> card in `cards:`, that rendered as a tiny, centered window that then also
-> had to squeeze the three inner columns into it (the problem in Andreas'
-> screenshot after the first layout version: the column widths "didn't match
-> at all anymore"). Each device view therefore now sets `type: panel` — panel
-> views give their one card the view's full width, with no column cap.
+| Section | Content |
+|---|---|
+| 1 Status & control | Header (last updated, IP), **tiles** (temperature, heating power, heater step, control connection, device status), then "Control": **operating mode** with explanation, **Send to the ASKOHEAT+** (target heater step, load setpoint, feed-in value, sources, emergency mode) and **All values (details)** |
+| 2 History & functions | Temperature history, heating power history, temperature functions |
+| 3 Pictures | Heating element and meter cabinet picture with labels |
+
+> [!NOTE]
+> **Smartphone:** the labelled pictures (section 3) are barely readable on
+> narrow screens (labels overlap, text too small). Below 600 px width they are
+> hidden via a `visibility` condition; the tiles at the top show the same
+> values. In `generate_dashboard.py` this can be changed with
+> `MOBILE_SHOW_IMAGES = True` (pictures then at the very bottom).
+
+**Preview screenshots:** `dashboard/preview.py` starts a headless Chromium,
+logs in with a long-lived access token and saves per view screenshots for
+desktop (1440 px), tablet (820 px) and smartphone (390 px). The user creates
+the token (profile → security) and passes it via `HA_TOKEN` or `--token-file`;
+it is not stored in the repo. Prerequisites on the Alpine host: `apk add
+chromium nodejs font-noto-emoji`, `pip install playwright` and
+`PLAYWRIGHT_NODEJS_PATH=$(which node)`.
 
 **Label positions (image 1):** the tank contains two visually distinct
 parts: the large heating coil (heat-exchanger spiral) and the actual

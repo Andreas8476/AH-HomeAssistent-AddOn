@@ -20,532 +20,655 @@ views:
   - title: AHF280-TI-plus-15.8
     path: ahf280-ti-plus-15-8
     icon: mdi:radiator
-    type: panel
-    cards:
-      - type: horizontal-stack
-        cards:
-          - type: vertical-stack
-            cards:
-              - type: entities
-                title: Betriebsart
-                show_header_toggle: false
-                entities:
-                  - entity: select.arbeitszimmer_ahf280_ti_plus_15_8_betriebsart
-                    name: Wie weit steuert Home Assistant?
-              - type: markdown
-                content: |
-                  {% set m = states('select.arbeitszimmer_ahf280_ti_plus_15_8_betriebsart') %}
-                  **Aktiv: {{ {'monitoring': '👁 Monitoring', 'manual': '✋ Manuell', 'energy_manager': '⚡ Energiemanager'}.get(m, m) }}**
+    type: sections
+    max_columns: 3
+    sections:
+    - type: grid
+      cards:
+      - type: heading
+        heading: AHF280-TI-plus-15.8
+        heading_style: title
+        icon: mdi:radiator
+      - type: markdown
+        content: "\U0001F504 Zuletzt aktualisiert: vor {{ relative_time(as_datetime(states('sensor.arbeitszimmer_ahf280_ti_plus_15_8_letzte_aktualisierung'))) }}  \n\U0001F4E1 Gerät: `192.168.20.54`"
+      - type: tile
+        entity: sensor.ahf280_ti_plus_15_8_temperatur
+        name: Temperatur
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.ahf280_ti_plus_15_8_heizleistung
+        name: Heizleistung
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.ahf280_ti_plus_15_8_heizstufe
+        name: Heizstufe (Ist)
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_steuerverbindung
+        name: Steuerverbindung
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.ahf280_ti_plus_15_8_geratestatus
+        name: Gerätestatus
+        grid_options:
+          columns: full
+      - type: heading
+        heading: Steuerung
+        heading_style: subtitle
+        icon: mdi:remote
+      - type: entities
+        title: Betriebsart
+        show_header_toggle: false
+        entities:
+        - entity: select.arbeitszimmer_ahf280_ti_plus_15_8_betriebsart
+          name: Wie weit steuert Home Assistant?
+      - type: markdown
+        content: |-
+          {% set m = states('select.arbeitszimmer_ahf280_ti_plus_15_8_betriebsart') %}
+          **Aktiv: {{ {'monitoring': '👁 Monitoring', 'manual': '✋ Manuell', 'energy_manager': '⚡ Energiemanager'}.get(m, m) }}**
 
-                  | Betriebsart | Was macht Home Assistant? |
-                  |---|---|
-                  | 👁 **Monitoring** | Liest nur und schreibt **nie** an den ASKOHEAT+ (auch kein Notbetrieb). Ein anderer Regler, z. B. per Modbus, steuert ungestört. |
-                  | ✋ **Manuell** | Sendet nur Werte, die **du selbst** setzt. Werte ungleich 0 werden gehalten (sonst verfallen sie nach 60 s), 0 wird nicht gesendet. Keine Verknüpfung, nichts ändert sich automatisch. |
-                  | ⚡ **Energiemanager** | HA regelt **alles** (am Gerät Wizard „Home Assistant“ wählen). Verknüpfungen aktiv, der letzte Wert wird alle 15 s gesendet, auch bei 0 — sonst schaltet das Gerät nach 70 s ab. |
+          | Betriebsart | Was macht Home Assistant? |
+          |---|---|
+          | 👁 **Monitoring** | Liest nur und schreibt **nie** an den ASKOHEAT+ (auch kein Notbetrieb). Ein anderer Regler, z. B. per Modbus, steuert ungestört. |
+          | ✋ **Manuell** | Sendet nur Werte, die **du selbst** setzt. Werte ungleich 0 werden gehalten (sonst verfallen sie nach 60 s), 0 wird nicht gesendet. Keine Verknüpfung, nichts ändert sich automatisch. |
+          | ⚡ **Energiemanager** | HA regelt **alles** (am Gerät Wizard „Home Assistant“ wählen). Verknüpfungen aktiv, der letzte Wert wird alle 15 s gesendet, auch bei 0 — sonst schaltet das Gerät nach 70 s ab. |
 
-                  Beim Wechsel lädt die Integration kurz neu; zuvor gesendete Werte verfallen am Gerät nach höchstens 60 s. Die Quellen-Auswahl (Einspeisewert/Leistungsvorgabe) wirkt nur im Energiemanager-Modus. Die Temperatur-Funktionen (Installer-Einstellungen) bleiben in allen Betriebsarten änderbar.
-              - type: entities
-                title: Alle Werte (Fallback / Details)
-                entities:
-                  - entity: sensor.ahf280_ti_plus_15_8_geratestatus
-                    name: Gerätestatus
-                  - entity: sensor.ahf280_ti_plus_15_8_heizstufe
-                    name: Heizstufe (Ist)
-                  - entity: sensor.ahf280_ti_plus_15_8_heizleistung
-                    name: Heizleistung
-                  - entity: sensor.ahf280_ti_plus_15_8_temperatur
-                    name: Temperatur
-                  - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_ziel_heizstufe
-                    name: Ziel-Heizstufe
-                  - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_leistungsvorgabe
-                    name: Leistungsvorgabe
-                  - entity: select.arbeitszimmer_ahf280_ti_plus_15_8_leistungsvorgabe_quelle
-                    name: ↳ Leistungsvorgabe Quelle
-                  - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_einspeisewert
-                    name: Einspeisewert
-                  - entity: select.arbeitszimmer_ahf280_ti_plus_15_8_einspeisewert_quelle
-                    name: ↳ Einspeisewert Quelle
-                  - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_notbetrieb
-                    name: Notbetrieb
-                  - entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_steuerverbindung
-                    name: Steuerverbindung
-              - type: entities
-                title: Temperatur-Funktionen
-                show_header_toggle: false
-                entities:
-                  - entity: select.arbeitszimmer_ahf280_ti_plus_15_8_fuhler_temperatur_funktionen
-                    name: Fühler (alle Funktionen)
-                  - type: section
-                    label: Wärmepumpenanforderung / Notbetrieb
-                  - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_warmepumpenanforderung_notbetrieb_temperatur_aktiv
-                    name: Aktiviert
-                  - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_warmepumpen_anforderung_zieltemperatur
-                    name: Temperatur
-                  - type: section
-                    label: Heizen auf Minimaltemperatur
-                  - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_heizen_auf_minimaltemperatur
-                    name: Aktiviert
-                  - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_minimaltemperatur
-                    name: Temperatur
-                  - type: section
-                    label: Heizen während der Niedertarifzeit
-                  - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_heizen_wahrend_niedertarifzeit
-                    name: Aktiviert
-                  - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_niedertarif_zieltemperatur
-                    name: Temperatur
-                  - entity: time.arbeitszimmer_ahf280_ti_plus_15_8_niedertarif_start
-                    name: Von
-                  - entity: time.arbeitszimmer_ahf280_ti_plus_15_8_niedertarif_ende
-                    name: Bis
-                  - type: section
-                    label: Temperatur bei Einspeisewert
-                  - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_bei_einspeisewert_aktiv
-                    name: Aktiviert
-                  - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_bei_einspeisewert_leistungsvorgabe
-                    name: Temperatur (gemeinsam mit Leistungsvorgabe)
-                  - entity: time.arbeitszimmer_ahf280_ti_plus_15_8_einspeise_zeitfenster_start
-                    name: Von
-                  - entity: time.arbeitszimmer_ahf280_ti_plus_15_8_einspeise_zeitfenster_ende
-                    name: Bis
-                  - type: section
-                    label: Temperatur bei Leistungsvorgabe
-                  - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_bei_leistungsvorgabe_aktiv
-                    name: Aktiviert
-                  - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_bei_einspeisewert_leistungsvorgabe
-                    name: Temperatur (gemeinsam mit Einspeisewert)
-                  - type: section
-                    label: Temperatur bei Heizstufe
-                  - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_bei_heizstufe_aktiv
-                    name: Aktiviert
-                  - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_bei_heizstufe
-                    name: Temperatur
-                  - type: section
-                    label: Legionellenschutz
-                  - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_legionellenschutz
-                    name: Aktiviert
-                  - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_legionellenschutz_zieltemperatur
-                    name: Temperatur
-                  - entity: select.arbeitszimmer_ahf280_ti_plus_15_8_legionellenschutz_fuhler
-                    name: Fühler
-                  - entity: select.arbeitszimmer_ahf280_ti_plus_15_8_legionellenschutz_intervall
-                    name: Intervall
-                  - entity: time.arbeitszimmer_ahf280_ti_plus_15_8_legionellenschutz_startzeit
-                    name: Startzeit
-                  - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_legionellenschutz_zeitbegrenzung
-                    name: Zeitbegrenzung
-                  - entity: button.arbeitszimmer_ahf280_ti_plus_15_8_einstellungen_neu_laden
-                    name: Einstellungen vom Gerät neu laden
-
-          - type: vertical-stack
-            cards:
-              - type: markdown
-                content: >
-                  ## AHF280-TI-plus-15.8 — Temperaturen & Leistung
-
-                  🔄 Zuletzt aktualisiert: vor {{ relative_time(as_datetime(states('sensor.arbeitszimmer_ahf280_ti_plus_15_8_letzte_aktualisierung'))) }}
-
-                  📡 Gerät: `192.168.20.54`
-
-              - type: picture-elements
-                image: /local/askoheat_plus/boiler-sensors.png
-                elements:
-                  - type: state-label
-                    entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_4
-                    prefix: "T4: "
-                    style:
-                      top: 10%
-                      left: 76%
-                      color: white
-                      background-color: rgba(0, 0, 0, 0.65)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-                  - type: state-label
-                    entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_3
-                    prefix: "T3: "
-                    style:
-                      top: 24%
-                      left: 76%
-                      color: white
-                      background-color: rgba(0, 0, 0, 0.65)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-                  - type: state-label
-                    entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_2
-                    prefix: "T2: "
-                    style:
-                      top: 38%
-                      left: 76%
-                      color: white
-                      background-color: rgba(0, 0, 0, 0.65)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-                  - type: state-label
-                    entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_1
-                    prefix: "T1: "
-                    style:
-                      top: 52%
-                      left: 76%
-                      color: white
-                      background-color: rgba(0, 0, 0, 0.65)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-                  - type: state-label
-                    entity: sensor.ahf280_ti_plus_15_8_temperatur
-                    prefix: "T0: "
-                    style:
-                      top: 65%
-                      left: 76%
-                      color: white
-                      background-color: rgba(0, 0, 0, 0.65)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-                  - type: state-label
-                    entity: sensor.ahf280_ti_plus_15_8_heizleistung
-                    prefix: "⚡ "
-                    style:
-                      top: 88%
-                      left: 54%
-                      color: white
-                      background-color: rgba(120, 20, 20, 0.75)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-
-              - type: markdown
-                content: >
-                  ## Einspeisewert & Leistungsvorgabe am Zählerschrank
-
-              - type: picture-elements
-                image: /local/askoheat_plus/boiler-meter.png
-                elements:
-                  - type: state-label
-                    entity: sensor.ahf280_ti_plus_15_8_heizstufe
-                    prefix: "Stufe: "
-                    style:
-                      top: 76%
-                      left: 42%
-                      color: white
-                      background-color: rgba(0, 0, 0, 0.65)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-                  - type: state-label
-                    entity: number.arbeitszimmer_ahf280_ti_plus_15_8_leistungsvorgabe
-                    prefix: "Vorgabe: "
-                    style:
-                      top: 18%
-                      left: 70%
-                      color: white
-                      background-color: rgba(0, 0, 0, 0.65)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-                  - type: state-label
-                    entity: number.arbeitszimmer_ahf280_ti_plus_15_8_einspeisewert
-                    prefix: "Einspeisung: "
-                    style:
-                      top: 60%
-                      left: 68%
-                      color: white
-                      background-color: rgba(0, 0, 0, 0.65)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-
-          - type: vertical-stack
-            cards:
-              - type: history-graph
-                title: Temperaturverlauf (Sensor 0-4)
-                hours_to_show: 24
-                entities:
-                  - sensor.ahf280_ti_plus_15_8_temperatur
-                  - sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_1
-                  - sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_2
-                  - sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_3
-                  - sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_4
-              - type: history-graph
-                title: Heizleistungsverlauf
-                hours_to_show: 24
-                entities:
-                  - sensor.ahf280_ti_plus_15_8_heizleistung
-
+          Beim Wechsel lädt die Integration kurz neu; zuvor gesendete Werte verfallen am Gerät nach höchstens 60 s. Die Quellen-Auswahl (Einspeisewert/Leistungsvorgabe) wirkt nur im Energiemanager-Modus. Die Temperatur-Funktionen (Installer-Einstellungen) bleiben in allen Betriebsarten änderbar.
+      - type: entities
+        title: Senden an den ASKOHEAT+
+        show_header_toggle: false
+        entities:
+        - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_ziel_heizstufe
+          name: Ziel-Heizstufe
+        - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_leistungsvorgabe
+          name: Leistungsvorgabe
+        - entity: select.arbeitszimmer_ahf280_ti_plus_15_8_leistungsvorgabe_quelle
+          name: ↳ Leistungsvorgabe Quelle
+        - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_einspeisewert
+          name: Einspeisewert
+        - entity: select.arbeitszimmer_ahf280_ti_plus_15_8_einspeisewert_quelle
+          name: ↳ Einspeisewert Quelle
+        - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_notbetrieb
+          name: Notbetrieb
+      - type: entities
+        title: Alle Werte (Details)
+        show_header_toggle: false
+        entities:
+        - entity: sensor.ahf280_ti_plus_15_8_geratestatus
+          name: Gerätestatus
+        - entity: sensor.ahf280_ti_plus_15_8_heizstufe
+          name: Heizstufe (Ist)
+        - entity: sensor.ahf280_ti_plus_15_8_heizleistung
+          name: Heizleistung
+        - entity: sensor.ahf280_ti_plus_15_8_temperatur
+          name: Temperatur T0
+        - entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_1
+          name: Temperatur T1
+        - entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_2
+          name: Temperatur T2
+        - entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_3
+          name: Temperatur T3
+        - entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_4
+          name: Temperatur T4
+        - entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_steuerverbindung
+          name: Steuerverbindung
+    - type: grid
+      cards:
+      - type: heading
+        heading: Verlauf
+        heading_style: subtitle
+        icon: mdi:chart-line
+      - type: history-graph
+        title: Temperaturverlauf (Sensor 0-4)
+        hours_to_show: 24
+        entities:
+        - sensor.ahf280_ti_plus_15_8_temperatur
+        - sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_1
+        - sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_2
+        - sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_3
+        - sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_4
+      - type: history-graph
+        title: Heizleistungsverlauf
+        hours_to_show: 24
+        entities:
+        - sensor.ahf280_ti_plus_15_8_heizleistung
+      - type: heading
+        heading: Temperatur-Funktionen
+        heading_style: subtitle
+        icon: mdi:thermometer-auto
+      - type: entities
+        show_header_toggle: false
+        entities:
+        - entity: select.arbeitszimmer_ahf280_ti_plus_15_8_fuhler_temperatur_funktionen
+          name: Fühler (alle Funktionen)
+        - type: section
+          label: Wärmepumpenanforderung / Notbetrieb
+        - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_warmepumpenanforderung_notbetrieb_temperatur_aktiv
+          name: Aktiviert
+        - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_warmepumpen_anforderung_zieltemperatur
+          name: Temperatur
+        - type: section
+          label: Heizen auf Minimaltemperatur
+        - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_heizen_auf_minimaltemperatur
+          name: Aktiviert
+        - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_minimaltemperatur
+          name: Temperatur
+        - type: section
+          label: Heizen während der Niedertarifzeit
+        - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_heizen_wahrend_niedertarifzeit
+          name: Aktiviert
+        - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_niedertarif_zieltemperatur
+          name: Temperatur
+        - entity: time.arbeitszimmer_ahf280_ti_plus_15_8_niedertarif_start
+          name: Von
+        - entity: time.arbeitszimmer_ahf280_ti_plus_15_8_niedertarif_ende
+          name: Bis
+        - type: section
+          label: Temperatur bei Einspeisewert
+        - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_bei_einspeisewert_aktiv
+          name: Aktiviert
+        - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_bei_einspeisewert_leistungsvorgabe
+          name: Temperatur (gemeinsam mit Leistungsvorgabe)
+        - entity: time.arbeitszimmer_ahf280_ti_plus_15_8_einspeise_zeitfenster_start
+          name: Von
+        - entity: time.arbeitszimmer_ahf280_ti_plus_15_8_einspeise_zeitfenster_ende
+          name: Bis
+        - type: section
+          label: Temperatur bei Leistungsvorgabe
+        - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_bei_leistungsvorgabe_aktiv
+          name: Aktiviert
+        - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_bei_einspeisewert_leistungsvorgabe
+          name: Temperatur (gemeinsam mit Einspeisewert)
+        - type: section
+          label: Temperatur bei Heizstufe
+        - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_bei_heizstufe_aktiv
+          name: Aktiviert
+        - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_bei_heizstufe
+          name: Temperatur
+        - type: section
+          label: Legionellenschutz
+        - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_legionellenschutz
+          name: Aktiviert
+        - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_legionellenschutz_zieltemperatur
+          name: Temperatur
+        - entity: select.arbeitszimmer_ahf280_ti_plus_15_8_legionellenschutz_fuhler
+          name: Fühler
+        - entity: select.arbeitszimmer_ahf280_ti_plus_15_8_legionellenschutz_intervall
+          name: Intervall
+        - entity: time.arbeitszimmer_ahf280_ti_plus_15_8_legionellenschutz_startzeit
+          name: Startzeit
+        - entity: number.arbeitszimmer_ahf280_ti_plus_15_8_legionellenschutz_zeitbegrenzung
+          name: Zeitbegrenzung
+        - entity: button.arbeitszimmer_ahf280_ti_plus_15_8_einstellungen_neu_laden
+          name: Einstellungen vom Gerät neu laden
+    - type: grid
+      cards:
+      - type: heading
+        heading: Temperaturen & Leistung
+        heading_style: subtitle
+        icon: mdi:thermometer
+        visibility:
+        - condition: screen
+          media_query: '(min-width: 601px)'
+      - type: picture-elements
+        image: /local/askoheat_plus/boiler-sensors.png
+        elements:
+        - type: state-label
+          entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_4
+          prefix: 'T4: '
+          style:
+            top: 10%
+            left: 76%
+            color: white
+            background-color: rgba(0, 0, 0, 0.65)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        - type: state-label
+          entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_3
+          prefix: 'T3: '
+          style:
+            top: 24%
+            left: 76%
+            color: white
+            background-color: rgba(0, 0, 0, 0.65)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        - type: state-label
+          entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_2
+          prefix: 'T2: '
+          style:
+            top: 38%
+            left: 76%
+            color: white
+            background-color: rgba(0, 0, 0, 0.65)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        - type: state-label
+          entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_1
+          prefix: 'T1: '
+          style:
+            top: 52%
+            left: 76%
+            color: white
+            background-color: rgba(0, 0, 0, 0.65)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        - type: state-label
+          entity: sensor.ahf280_ti_plus_15_8_temperatur
+          prefix: 'T0: '
+          style:
+            top: 65%
+            left: 76%
+            color: white
+            background-color: rgba(0, 0, 0, 0.65)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        - type: state-label
+          entity: sensor.ahf280_ti_plus_15_8_heizleistung
+          prefix: '⚡ '
+          style:
+            top: 88%
+            left: 54%
+            color: white
+            background-color: rgba(120, 20, 20, 0.75)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        visibility:
+        - condition: screen
+          media_query: '(min-width: 601px)'
+      - type: heading
+        heading: Einspeisewert & Leistungsvorgabe am Zählerschrank
+        heading_style: subtitle
+        icon: mdi:meter-electric
+        visibility:
+        - condition: screen
+          media_query: '(min-width: 601px)'
+      - type: picture-elements
+        image: /local/askoheat_plus/boiler-meter.png
+        elements:
+        - type: state-label
+          entity: sensor.ahf280_ti_plus_15_8_heizstufe
+          prefix: 'Stufe: '
+          style:
+            top: 76%
+            left: 42%
+            color: white
+            background-color: rgba(0, 0, 0, 0.65)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        - type: state-label
+          entity: number.arbeitszimmer_ahf280_ti_plus_15_8_leistungsvorgabe
+          prefix: 'Vorgabe: '
+          style:
+            top: 18%
+            left: 70%
+            color: white
+            background-color: rgba(0, 0, 0, 0.65)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        - type: state-label
+          entity: number.arbeitszimmer_ahf280_ti_plus_15_8_einspeisewert
+          prefix: 'Einspeisung: '
+          style:
+            top: 60%
+            left: 68%
+            color: white
+            background-color: rgba(0, 0, 0, 0.65)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        visibility:
+        - condition: screen
+          media_query: '(min-width: 601px)'
+      visibility:
+      - condition: screen
+        media_query: '(min-width: 601px)'
   - title: SONNENBOOSTER 5,2 kW
     path: sonnenbooster-5-2-kw
     icon: mdi:radiator
-    type: panel
-    cards:
-      - type: horizontal-stack
-        cards:
-          - type: vertical-stack
-            cards:
-              - type: entities
-                title: Betriebsart
-                show_header_toggle: false
-                entities:
-                  - entity: select.heizungsraum_sonnenbooster_52_kw_betriebsart
-                    name: Wie weit steuert Home Assistant?
-              - type: markdown
-                content: |
-                  {% set m = states('select.heizungsraum_sonnenbooster_52_kw_betriebsart') %}
-                  **Aktiv: {{ {'monitoring': '👁 Monitoring', 'manual': '✋ Manuell', 'energy_manager': '⚡ Energiemanager'}.get(m, m) }}**
+    type: sections
+    max_columns: 3
+    sections:
+    - type: grid
+      cards:
+      - type: heading
+        heading: SONNENBOOSTER 5,2 kW
+        heading_style: title
+        icon: mdi:radiator
+      - type: markdown
+        content: "\U0001F504 Zuletzt aktualisiert: vor {{ relative_time(as_datetime(states('sensor.heizungsraum_sonnenbooster_52_kw_letzte_aktualisierung'))) }}  \n\U0001F4E1 Gerät: `192.168.1.201`"
+      - type: tile
+        entity: sensor.sonnenbooster_52_kw_temperatur
+        name: Temperatur
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.sonnenbooster_52_kw_heizleistung
+        name: Heizleistung
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.sonnenbooster_52_kw_heizstufe
+        name: Heizstufe (Ist)
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.heizungsraum_sonnenbooster_52_kw_steuerverbindung
+        name: Steuerverbindung
+        grid_options:
+          columns: 6
+      - type: tile
+        entity: sensor.sonnenbooster_52_kw_geratestatus
+        name: Gerätestatus
+        grid_options:
+          columns: full
+      - type: heading
+        heading: Steuerung
+        heading_style: subtitle
+        icon: mdi:remote
+      - type: entities
+        title: Betriebsart
+        show_header_toggle: false
+        entities:
+        - entity: select.heizungsraum_sonnenbooster_52_kw_betriebsart
+          name: Wie weit steuert Home Assistant?
+      - type: markdown
+        content: |-
+          {% set m = states('select.heizungsraum_sonnenbooster_52_kw_betriebsart') %}
+          **Aktiv: {{ {'monitoring': '👁 Monitoring', 'manual': '✋ Manuell', 'energy_manager': '⚡ Energiemanager'}.get(m, m) }}**
 
-                  | Betriebsart | Was macht Home Assistant? |
-                  |---|---|
-                  | 👁 **Monitoring** | Liest nur und schreibt **nie** an den ASKOHEAT+ (auch kein Notbetrieb). Ein anderer Regler, z. B. per Modbus, steuert ungestört. |
-                  | ✋ **Manuell** | Sendet nur Werte, die **du selbst** setzt. Werte ungleich 0 werden gehalten (sonst verfallen sie nach 60 s), 0 wird nicht gesendet. Keine Verknüpfung, nichts ändert sich automatisch. |
-                  | ⚡ **Energiemanager** | HA regelt **alles** (am Gerät Wizard „Home Assistant“ wählen). Verknüpfungen aktiv, der letzte Wert wird alle 15 s gesendet, auch bei 0 — sonst schaltet das Gerät nach 70 s ab. |
+          | Betriebsart | Was macht Home Assistant? |
+          |---|---|
+          | 👁 **Monitoring** | Liest nur und schreibt **nie** an den ASKOHEAT+ (auch kein Notbetrieb). Ein anderer Regler, z. B. per Modbus, steuert ungestört. |
+          | ✋ **Manuell** | Sendet nur Werte, die **du selbst** setzt. Werte ungleich 0 werden gehalten (sonst verfallen sie nach 60 s), 0 wird nicht gesendet. Keine Verknüpfung, nichts ändert sich automatisch. |
+          | ⚡ **Energiemanager** | HA regelt **alles** (am Gerät Wizard „Home Assistant“ wählen). Verknüpfungen aktiv, der letzte Wert wird alle 15 s gesendet, auch bei 0 — sonst schaltet das Gerät nach 70 s ab. |
 
-                  Beim Wechsel lädt die Integration kurz neu; zuvor gesendete Werte verfallen am Gerät nach höchstens 60 s. Die Quellen-Auswahl (Einspeisewert/Leistungsvorgabe) wirkt nur im Energiemanager-Modus. Die Temperatur-Funktionen (Installer-Einstellungen) bleiben in allen Betriebsarten änderbar.
-              - type: entities
-                title: Alle Werte (Fallback / Details)
-                entities:
-                  - entity: sensor.sonnenbooster_52_kw_geratestatus
-                    name: Gerätestatus
-                  - entity: sensor.sonnenbooster_52_kw_heizstufe
-                    name: Heizstufe (Ist)
-                  - entity: sensor.sonnenbooster_52_kw_heizleistung
-                    name: Heizleistung
-                  - entity: sensor.sonnenbooster_52_kw_temperatur
-                    name: Temperatur
-                  - entity: number.sonnenbooster_52_kw_ziel_heizstufe
-                    name: Ziel-Heizstufe
-                  - entity: number.sonnenbooster_52_kw_leistungsvorgabe
-                    name: Leistungsvorgabe
-                  - entity: select.heizungsraum_sonnenbooster_52_kw_leistungsvorgabe_quelle
-                    name: ↳ Leistungsvorgabe Quelle
-                  - entity: number.sonnenbooster_52_kw_einspeisewert
-                    name: Einspeisewert
-                  - entity: select.heizungsraum_sonnenbooster_52_kw_einspeisewert_quelle
-                    name: ↳ Einspeisewert Quelle
-                  - entity: switch.sonnenbooster_52_kw_notbetrieb
-                    name: Notbetrieb
-                  - entity: sensor.heizungsraum_sonnenbooster_52_kw_steuerverbindung
-                    name: Steuerverbindung
-              - type: entities
-                title: Temperatur-Funktionen
-                show_header_toggle: false
-                entities:
-                  - entity: select.heizungsraum_sonnenbooster_52_kw_fuhler_temperatur_funktionen
-                    name: Fühler (alle Funktionen)
-                  - type: section
-                    label: Wärmepumpenanforderung / Notbetrieb
-                  - entity: switch.heizungsraum_sonnenbooster_52_kw_warmepumpenanforderung_notbetrieb_temperatur_aktiv
-                    name: Aktiviert
-                  - entity: number.heizungsraum_sonnenbooster_52_kw_warmepumpen_anforderung_zieltemperatur
-                    name: Temperatur
-                  - type: section
-                    label: Heizen auf Minimaltemperatur
-                  - entity: switch.heizungsraum_sonnenbooster_52_kw_heizen_auf_minimaltemperatur
-                    name: Aktiviert
-                  - entity: number.heizungsraum_sonnenbooster_52_kw_minimaltemperatur
-                    name: Temperatur
-                  - type: section
-                    label: Heizen während der Niedertarifzeit
-                  - entity: switch.heizungsraum_sonnenbooster_52_kw_heizen_wahrend_niedertarifzeit
-                    name: Aktiviert
-                  - entity: number.heizungsraum_sonnenbooster_52_kw_niedertarif_zieltemperatur
-                    name: Temperatur
-                  - entity: time.heizungsraum_sonnenbooster_52_kw_niedertarif_start
-                    name: Von
-                  - entity: time.heizungsraum_sonnenbooster_52_kw_niedertarif_ende
-                    name: Bis
-                  - type: section
-                    label: Temperatur bei Einspeisewert
-                  - entity: switch.heizungsraum_sonnenbooster_52_kw_temperatur_bei_einspeisewert_aktiv
-                    name: Aktiviert
-                  - entity: number.heizungsraum_sonnenbooster_52_kw_temperatur_bei_einspeisewert_leistungsvorgabe
-                    name: Temperatur (gemeinsam mit Leistungsvorgabe)
-                  - entity: time.heizungsraum_sonnenbooster_52_kw_einspeise_zeitfenster_start
-                    name: Von
-                  - entity: time.heizungsraum_sonnenbooster_52_kw_einspeise_zeitfenster_ende
-                    name: Bis
-                  - type: section
-                    label: Temperatur bei Leistungsvorgabe
-                  - entity: switch.heizungsraum_sonnenbooster_52_kw_temperatur_bei_leistungsvorgabe_aktiv
-                    name: Aktiviert
-                  - entity: number.heizungsraum_sonnenbooster_52_kw_temperatur_bei_einspeisewert_leistungsvorgabe
-                    name: Temperatur (gemeinsam mit Einspeisewert)
-                  - type: section
-                    label: Temperatur bei Heizstufe
-                  - entity: switch.heizungsraum_sonnenbooster_52_kw_temperatur_bei_heizstufe_aktiv
-                    name: Aktiviert
-                  - entity: number.heizungsraum_sonnenbooster_52_kw_temperatur_bei_heizstufe
-                    name: Temperatur
-                  - type: section
-                    label: Legionellenschutz
-                  - entity: switch.heizungsraum_sonnenbooster_52_kw_legionellenschutz
-                    name: Aktiviert
-                  - entity: number.heizungsraum_sonnenbooster_52_kw_legionellenschutz_zieltemperatur
-                    name: Temperatur
-                  - entity: select.heizungsraum_sonnenbooster_52_kw_legionellenschutz_fuhler
-                    name: Fühler
-                  - entity: select.heizungsraum_sonnenbooster_52_kw_legionellenschutz_intervall
-                    name: Intervall
-                  - entity: time.heizungsraum_sonnenbooster_52_kw_legionellenschutz_startzeit
-                    name: Startzeit
-                  - entity: number.heizungsraum_sonnenbooster_52_kw_legionellenschutz_zeitbegrenzung
-                    name: Zeitbegrenzung
-                  - entity: button.heizungsraum_sonnenbooster_52_kw_einstellungen_neu_laden
-                    name: Einstellungen vom Gerät neu laden
-
-          - type: vertical-stack
-            cards:
-              - type: markdown
-                content: >
-                  ## SONNENBOOSTER 5,2 kW — Temperaturen & Leistung
-
-                  🔄 Zuletzt aktualisiert: vor {{ relative_time(as_datetime(states('sensor.heizungsraum_sonnenbooster_52_kw_letzte_aktualisierung'))) }}
-
-                  📡 Gerät: `192.168.1.201`
-
-              - type: picture-elements
-                image: /local/askoheat_plus/boiler-sensors.png
-                elements:
-                  - type: state-label
-                    entity: sensor.sonnenbooster_52_kw_temperatur_sensor_4
-                    prefix: "T4: "
-                    style:
-                      top: 10%
-                      left: 76%
-                      color: white
-                      background-color: rgba(0, 0, 0, 0.65)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-                  - type: state-label
-                    entity: sensor.sonnenbooster_52_kw_temperatur_sensor_3
-                    prefix: "T3: "
-                    style:
-                      top: 24%
-                      left: 76%
-                      color: white
-                      background-color: rgba(0, 0, 0, 0.65)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-                  - type: state-label
-                    entity: sensor.sonnenbooster_52_kw_temperatur_sensor_2
-                    prefix: "T2: "
-                    style:
-                      top: 38%
-                      left: 76%
-                      color: white
-                      background-color: rgba(0, 0, 0, 0.65)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-                  - type: state-label
-                    entity: sensor.sonnenbooster_52_kw_temperatur_sensor_1
-                    prefix: "T1: "
-                    style:
-                      top: 52%
-                      left: 76%
-                      color: white
-                      background-color: rgba(0, 0, 0, 0.65)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-                  - type: state-label
-                    entity: sensor.sonnenbooster_52_kw_temperatur
-                    prefix: "T0: "
-                    style:
-                      top: 65%
-                      left: 76%
-                      color: white
-                      background-color: rgba(0, 0, 0, 0.65)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-                  - type: state-label
-                    entity: sensor.sonnenbooster_52_kw_heizleistung
-                    prefix: "⚡ "
-                    style:
-                      top: 88%
-                      left: 54%
-                      color: white
-                      background-color: rgba(120, 20, 20, 0.75)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-
-              - type: markdown
-                content: >
-                  ## Einspeisewert & Leistungsvorgabe am Zählerschrank
-
-              - type: picture-elements
-                image: /local/askoheat_plus/boiler-meter.png
-                elements:
-                  - type: state-label
-                    entity: sensor.sonnenbooster_52_kw_heizstufe
-                    prefix: "Stufe: "
-                    style:
-                      top: 76%
-                      left: 42%
-                      color: white
-                      background-color: rgba(0, 0, 0, 0.65)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-                  - type: state-label
-                    entity: number.sonnenbooster_52_kw_leistungsvorgabe
-                    prefix: "Vorgabe: "
-                    style:
-                      top: 18%
-                      left: 70%
-                      color: white
-                      background-color: rgba(0, 0, 0, 0.65)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-                  - type: state-label
-                    entity: number.sonnenbooster_52_kw_einspeisewert
-                    prefix: "Einspeisung: "
-                    style:
-                      top: 60%
-                      left: 68%
-                      color: white
-                      background-color: rgba(0, 0, 0, 0.65)
-                      padding: 2px 6px
-                      border-radius: 6px
-                      font-weight: bold
-                      font-size: 12px
-
-          - type: vertical-stack
-            cards:
-              - type: history-graph
-                title: Temperaturverlauf (Sensor 0-4)
-                hours_to_show: 24
-                entities:
-                  - sensor.sonnenbooster_52_kw_temperatur
-                  - sensor.sonnenbooster_52_kw_temperatur_sensor_1
-                  - sensor.sonnenbooster_52_kw_temperatur_sensor_2
-                  - sensor.sonnenbooster_52_kw_temperatur_sensor_3
-                  - sensor.sonnenbooster_52_kw_temperatur_sensor_4
-              - type: history-graph
-                title: Heizleistungsverlauf
-                hours_to_show: 24
-                entities:
-                  - sensor.sonnenbooster_52_kw_heizleistung
+          Beim Wechsel lädt die Integration kurz neu; zuvor gesendete Werte verfallen am Gerät nach höchstens 60 s. Die Quellen-Auswahl (Einspeisewert/Leistungsvorgabe) wirkt nur im Energiemanager-Modus. Die Temperatur-Funktionen (Installer-Einstellungen) bleiben in allen Betriebsarten änderbar.
+      - type: entities
+        title: Senden an den ASKOHEAT+
+        show_header_toggle: false
+        entities:
+        - entity: number.sonnenbooster_52_kw_ziel_heizstufe
+          name: Ziel-Heizstufe
+        - entity: number.sonnenbooster_52_kw_leistungsvorgabe
+          name: Leistungsvorgabe
+        - entity: select.heizungsraum_sonnenbooster_52_kw_leistungsvorgabe_quelle
+          name: ↳ Leistungsvorgabe Quelle
+        - entity: number.sonnenbooster_52_kw_einspeisewert
+          name: Einspeisewert
+        - entity: select.heizungsraum_sonnenbooster_52_kw_einspeisewert_quelle
+          name: ↳ Einspeisewert Quelle
+        - entity: switch.sonnenbooster_52_kw_notbetrieb
+          name: Notbetrieb
+      - type: entities
+        title: Alle Werte (Details)
+        show_header_toggle: false
+        entities:
+        - entity: sensor.sonnenbooster_52_kw_geratestatus
+          name: Gerätestatus
+        - entity: sensor.sonnenbooster_52_kw_heizstufe
+          name: Heizstufe (Ist)
+        - entity: sensor.sonnenbooster_52_kw_heizleistung
+          name: Heizleistung
+        - entity: sensor.sonnenbooster_52_kw_temperatur
+          name: Temperatur T0
+        - entity: sensor.sonnenbooster_52_kw_temperatur_sensor_1
+          name: Temperatur T1
+        - entity: sensor.sonnenbooster_52_kw_temperatur_sensor_2
+          name: Temperatur T2
+        - entity: sensor.sonnenbooster_52_kw_temperatur_sensor_3
+          name: Temperatur T3
+        - entity: sensor.sonnenbooster_52_kw_temperatur_sensor_4
+          name: Temperatur T4
+        - entity: sensor.heizungsraum_sonnenbooster_52_kw_steuerverbindung
+          name: Steuerverbindung
+    - type: grid
+      cards:
+      - type: heading
+        heading: Verlauf
+        heading_style: subtitle
+        icon: mdi:chart-line
+      - type: history-graph
+        title: Temperaturverlauf (Sensor 0-4)
+        hours_to_show: 24
+        entities:
+        - sensor.sonnenbooster_52_kw_temperatur
+        - sensor.sonnenbooster_52_kw_temperatur_sensor_1
+        - sensor.sonnenbooster_52_kw_temperatur_sensor_2
+        - sensor.sonnenbooster_52_kw_temperatur_sensor_3
+        - sensor.sonnenbooster_52_kw_temperatur_sensor_4
+      - type: history-graph
+        title: Heizleistungsverlauf
+        hours_to_show: 24
+        entities:
+        - sensor.sonnenbooster_52_kw_heizleistung
+      - type: heading
+        heading: Temperatur-Funktionen
+        heading_style: subtitle
+        icon: mdi:thermometer-auto
+      - type: entities
+        show_header_toggle: false
+        entities:
+        - entity: select.heizungsraum_sonnenbooster_52_kw_fuhler_temperatur_funktionen
+          name: Fühler (alle Funktionen)
+        - type: section
+          label: Wärmepumpenanforderung / Notbetrieb
+        - entity: switch.heizungsraum_sonnenbooster_52_kw_warmepumpenanforderung_notbetrieb_temperatur_aktiv
+          name: Aktiviert
+        - entity: number.heizungsraum_sonnenbooster_52_kw_warmepumpen_anforderung_zieltemperatur
+          name: Temperatur
+        - type: section
+          label: Heizen auf Minimaltemperatur
+        - entity: switch.heizungsraum_sonnenbooster_52_kw_heizen_auf_minimaltemperatur
+          name: Aktiviert
+        - entity: number.heizungsraum_sonnenbooster_52_kw_minimaltemperatur
+          name: Temperatur
+        - type: section
+          label: Heizen während der Niedertarifzeit
+        - entity: switch.heizungsraum_sonnenbooster_52_kw_heizen_wahrend_niedertarifzeit
+          name: Aktiviert
+        - entity: number.heizungsraum_sonnenbooster_52_kw_niedertarif_zieltemperatur
+          name: Temperatur
+        - entity: time.heizungsraum_sonnenbooster_52_kw_niedertarif_start
+          name: Von
+        - entity: time.heizungsraum_sonnenbooster_52_kw_niedertarif_ende
+          name: Bis
+        - type: section
+          label: Temperatur bei Einspeisewert
+        - entity: switch.heizungsraum_sonnenbooster_52_kw_temperatur_bei_einspeisewert_aktiv
+          name: Aktiviert
+        - entity: number.heizungsraum_sonnenbooster_52_kw_temperatur_bei_einspeisewert_leistungsvorgabe
+          name: Temperatur (gemeinsam mit Leistungsvorgabe)
+        - entity: time.heizungsraum_sonnenbooster_52_kw_einspeise_zeitfenster_start
+          name: Von
+        - entity: time.heizungsraum_sonnenbooster_52_kw_einspeise_zeitfenster_ende
+          name: Bis
+        - type: section
+          label: Temperatur bei Leistungsvorgabe
+        - entity: switch.heizungsraum_sonnenbooster_52_kw_temperatur_bei_leistungsvorgabe_aktiv
+          name: Aktiviert
+        - entity: number.heizungsraum_sonnenbooster_52_kw_temperatur_bei_einspeisewert_leistungsvorgabe
+          name: Temperatur (gemeinsam mit Einspeisewert)
+        - type: section
+          label: Temperatur bei Heizstufe
+        - entity: switch.heizungsraum_sonnenbooster_52_kw_temperatur_bei_heizstufe_aktiv
+          name: Aktiviert
+        - entity: number.heizungsraum_sonnenbooster_52_kw_temperatur_bei_heizstufe
+          name: Temperatur
+        - type: section
+          label: Legionellenschutz
+        - entity: switch.heizungsraum_sonnenbooster_52_kw_legionellenschutz
+          name: Aktiviert
+        - entity: number.heizungsraum_sonnenbooster_52_kw_legionellenschutz_zieltemperatur
+          name: Temperatur
+        - entity: select.heizungsraum_sonnenbooster_52_kw_legionellenschutz_fuhler
+          name: Fühler
+        - entity: select.heizungsraum_sonnenbooster_52_kw_legionellenschutz_intervall
+          name: Intervall
+        - entity: time.heizungsraum_sonnenbooster_52_kw_legionellenschutz_startzeit
+          name: Startzeit
+        - entity: number.heizungsraum_sonnenbooster_52_kw_legionellenschutz_zeitbegrenzung
+          name: Zeitbegrenzung
+        - entity: button.heizungsraum_sonnenbooster_52_kw_einstellungen_neu_laden
+          name: Einstellungen vom Gerät neu laden
+    - type: grid
+      cards:
+      - type: heading
+        heading: Temperaturen & Leistung
+        heading_style: subtitle
+        icon: mdi:thermometer
+        visibility:
+        - condition: screen
+          media_query: '(min-width: 601px)'
+      - type: picture-elements
+        image: /local/askoheat_plus/boiler-sensors.png
+        elements:
+        - type: state-label
+          entity: sensor.sonnenbooster_52_kw_temperatur_sensor_4
+          prefix: 'T4: '
+          style:
+            top: 10%
+            left: 76%
+            color: white
+            background-color: rgba(0, 0, 0, 0.65)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        - type: state-label
+          entity: sensor.sonnenbooster_52_kw_temperatur_sensor_3
+          prefix: 'T3: '
+          style:
+            top: 24%
+            left: 76%
+            color: white
+            background-color: rgba(0, 0, 0, 0.65)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        - type: state-label
+          entity: sensor.sonnenbooster_52_kw_temperatur_sensor_2
+          prefix: 'T2: '
+          style:
+            top: 38%
+            left: 76%
+            color: white
+            background-color: rgba(0, 0, 0, 0.65)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        - type: state-label
+          entity: sensor.sonnenbooster_52_kw_temperatur_sensor_1
+          prefix: 'T1: '
+          style:
+            top: 52%
+            left: 76%
+            color: white
+            background-color: rgba(0, 0, 0, 0.65)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        - type: state-label
+          entity: sensor.sonnenbooster_52_kw_temperatur
+          prefix: 'T0: '
+          style:
+            top: 65%
+            left: 76%
+            color: white
+            background-color: rgba(0, 0, 0, 0.65)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        - type: state-label
+          entity: sensor.sonnenbooster_52_kw_heizleistung
+          prefix: '⚡ '
+          style:
+            top: 88%
+            left: 54%
+            color: white
+            background-color: rgba(120, 20, 20, 0.75)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        visibility:
+        - condition: screen
+          media_query: '(min-width: 601px)'
+      - type: heading
+        heading: Einspeisewert & Leistungsvorgabe am Zählerschrank
+        heading_style: subtitle
+        icon: mdi:meter-electric
+        visibility:
+        - condition: screen
+          media_query: '(min-width: 601px)'
+      - type: picture-elements
+        image: /local/askoheat_plus/boiler-meter.png
+        elements:
+        - type: state-label
+          entity: sensor.sonnenbooster_52_kw_heizstufe
+          prefix: 'Stufe: '
+          style:
+            top: 76%
+            left: 42%
+            color: white
+            background-color: rgba(0, 0, 0, 0.65)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        - type: state-label
+          entity: number.sonnenbooster_52_kw_leistungsvorgabe
+          prefix: 'Vorgabe: '
+          style:
+            top: 18%
+            left: 70%
+            color: white
+            background-color: rgba(0, 0, 0, 0.65)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        - type: state-label
+          entity: number.sonnenbooster_52_kw_einspeisewert
+          prefix: 'Einspeisung: '
+          style:
+            top: 60%
+            left: 68%
+            color: white
+            background-color: rgba(0, 0, 0, 0.65)
+            padding: 2px 6px
+            border-radius: 6px
+            font-weight: bold
+            font-size: 12px
+        visibility:
+        - condition: screen
+          media_query: '(min-width: 601px)'
+      visibility:
+      - condition: screen
+        media_query: '(min-width: 601px)'
 

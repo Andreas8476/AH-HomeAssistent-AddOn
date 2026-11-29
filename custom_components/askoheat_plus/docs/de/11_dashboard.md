@@ -21,28 +21,31 @@ zeigen und Live-Werte als Overlay-Labels direkt auf dem Bild positionieren:
 - Zusätzliche **Fallback-Tabellenkarte** mit denselben Werten als normale
   Liste (falls die Bild-Overlays mal nicht laden oder man es lieber tabellarisch mag).
 
-**Spalten-Layout (nach Andreas' Skizze, 2026-09-26):** drei Spalten
-nebeneinander statt der Standard-Masonry-Anordnung (die Karten nur nach
-Höhe balanciert, ohne feste Spalten-Zuordnung). Links: Fallback-Tabelle.
-Mitte: Heizstab-Bild (Karte 1) ganz oben, direkt darunter das
-Zählerschrank-Bild (Karte 2) — beide in einem `vertical-stack`. Rechts: die
-beiden Verlaufs-Grafen, ebenfalls in einem `vertical-stack`. Umgesetzt über
-`type: horizontal-stack` mit drei `cards`-Einträgen (die mittlere und
-rechte Spalte je ein verschachtelter `type: vertical-stack`) — die einzigen
-Lovelace-Kartentypen, die eine exakte Spalten-Position statt einer reinen
-Höhen-Heuristik garantieren.
+**Layout (ab v0.15.0, Sections-Ansicht):** Jede Geräte-Ansicht ist eine
+`type: sections`-Ansicht mit höchstens drei Spalten. Auf dem Smartphone
+stapeln sich die Abschnitte automatisch untereinander, auf dem Desktop stehen
+sie nebeneinander:
 
-> [!IMPORTANT]
-> **Ansicht braucht `type: panel`:** die Standard-Masonry-Ansicht
-> behandelt jede Top-Level-Karte (auch einen `horizontal-stack`) als *eine*
-> Karte und begrenzt sie auf eine einzelne Masonry-Spaltenbreite (Default
-> ~500px) — bei nur einer Karte in `cards:` wirkte das wie ein winziges,
-> zentriertes Fenster, in dem sich dann auch noch die drei inneren Spalten
-> drängen mussten (das Problem aus Andreas' Screenshot nach der ersten
-> Layout-Version: Spaltenbreiten "stimmten gar nicht mehr"). Jede
-> Geräte-Ansicht hat deshalb jetzt `type: panel` gesetzt — Panel-Ansichten
-> geben ihrer einzigen Karte die volle Breite der Ansicht ohne
-> Spalten-Begrenzung.
+| Abschnitt | Inhalt |
+|---|---|
+| 1 Status & Steuerung | Kopfzeile (Zuletzt aktualisiert, IP), **Kacheln** (Temperatur, Heizleistung, Heizstufe, Steuerverbindung, Gerätestatus), dann "Steuerung": **Betriebsart** mit Erklärung, **Senden an den ASKOHEAT+** (Ziel-Heizstufe, Leistungsvorgabe, Einspeisewert, Quellen, Notbetrieb) und **Alle Werte (Details)** |
+| 2 Verlauf & Funktionen | Temperaturverlauf, Heizleistungsverlauf, Temperatur-Funktionen |
+| 3 Bilder | Heizstab- und Zählerschrank-Bild mit Beschriftungen |
+
+> [!NOTE]
+> **Smartphone:** Die beschrifteten Bilder (Abschnitt 3) sind auf schmalen
+> Bildschirmen kaum lesbar (Labels überlappen, Schrift zu klein). Sie werden
+> unter 600 px Breite per `visibility`-Bedingung ausgeblendet; die Kacheln
+> oben zeigen dieselben Werte. In `generate_dashboard.py` lässt sich das mit
+> `MOBILE_SHOW_IMAGES = True` ändern (Bilder dann ganz unten).
+
+**Vorschau-Screenshots:** `dashboard/preview.py` startet einen headless
+Chromium, meldet sich mit einem langlebigen Zugangstoken an und speichert je
+Ansicht Screenshots für Desktop (1440 px), Tablet (820 px) und Smartphone
+(390 px). Das Token legt der Nutzer selbst an (Profil → Sicherheit) und
+übergibt es per `HA_TOKEN` oder `--token-file`; es wird nicht im Repo
+gespeichert. Voraussetzungen auf dem Alpine-Host: `apk add chromium nodejs
+font-noto-emoji`, `pip install playwright` und `PLAYWRIGHT_NODEJS_PATH=$(which node)`.
 
 **Label-Positionen (Bild 1):** Der Tank enthält zwei optisch unterscheidbare
 Teile: die große Heizwendel (Wärmetauscher-Spirale) und das eigentliche

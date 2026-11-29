@@ -12,6 +12,24 @@ Ausführlichere, erzählende Projekt-Historie (inkl. Begründungen/Entscheidunge
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-11-29
+
+### Geändert
+
+- Dashboard als **Sections-Ansicht** (`type: sections`): stapelt sich auf dem
+  Smartphone automatisch. Oben Kacheln (Temperatur, Heizleistung, Heizstufe,
+  Steuerverbindung, Gerätestatus), darunter "Steuerung" mit Betriebsart,
+  neuer Karte "Senden an den ASKOHEAT+" (alle Sendebefehle) und "Alle Werte
+  (Details)". Die beschrifteten Bilder erscheinen nur noch auf breiten
+  Bildschirmen (`MOBILE_SHOW_IMAGES`).
+- `generate_dashboard.py` baut das YAML jetzt aus Datenstrukturen (PyYAML)
+  statt aus Text-Templates.
+
+### Hinzugefügt
+
+- `dashboard/preview.py`: headless-Chromium-Screenshots (Desktop, Tablet,
+  Smartphone) zur visuellen Prüfung des Dashboards.
+
 ## [0.14.0] - 2026-11-29
 
 ### Hinzugefügt

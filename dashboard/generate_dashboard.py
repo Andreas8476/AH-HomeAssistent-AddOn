@@ -27,18 +27,13 @@ import textwrap
 import unicodedata
 from pathlib import Path
 
+import yaml
+
 CONFIG_ENTRIES_PATH = Path("/homeassistant/.storage/core.config_entries")
 ENTITY_REGISTRY_PATH = Path("/homeassistant/.storage/core.entity_registry")
 OUTPUT_PATH = Path(__file__).parent / "askoheat_plus_dashboard.yaml"
 
 DOMAIN = "askoheat_plus"
-
-LABEL_STYLE = """              color: white
-              background-color: {bg}
-              padding: 2px 6px
-              border-radius: 6px
-              font-weight: bold
-              font-size: 12px"""
 
 # (unique_id-Suffix, Label-Präfix, top%, left%, Hintergrundfarbe) für das
 # Heizstab-/Wendel-Bild. Layout nach Andreas' Skizze (Pfeile auf Screenshot):
@@ -75,21 +70,6 @@ METER_ELEMENTS = [
 # Andreas: Temperaturverlauf Sensor 0-4 + Heizleistungsverlauf, Standard 24h).
 HISTORY_TEMPERATURE_KEYS = [f"temperature_sensor_{i}" for i in range(5)]
 HISTORY_LOAD_KEY = "heater_load"
-
-# (unique_id-Suffix, Kurzname) für die Fallback-Entities-Karte
-FALLBACK_ENTITIES = [
-    ("error_status", "Gerätestatus"),
-    ("heater_step", "Heizstufe (Ist)"),
-    ("heater_load", "Heizleistung"),
-    ("temperature_sensor_0", "Temperatur"),
-    ("heater_step_target", "Ziel-Heizstufe"),
-    ("load_setpoint", "Leistungsvorgabe"),
-    ("setpoint_source_select", "↳ Leistungsvorgabe Quelle"),
-    ("load_feedin", "Einspeisewert"),
-    ("feedin_source_select", "↳ Einspeisewert Quelle"),
-    ("emergency_mode", "Notbetrieb"),
-    ("control_connection", "Steuerverbindung"),
-]
 
 # Karte "Temperatur-Funktionen", aufgebaut wie die gleichnamige Kachel der
 # Geräte-Weboberfläche (Wunsch von Andreas, 2026-10-29): pro Funktion ein
@@ -179,182 +159,222 @@ def load_devices() -> list[dict]:
     return devices
 
 
-def render_label(entity_id: str | None, prefix: str, top: float, left: float, bg: str) -> str:
-    if entity_id is None:
-        return ""  # Entity auf diesem Gerät nicht vorhanden, still überspringen
-    style = LABEL_STYLE.format(bg=bg)
-    return (
-        f"          - type: state-label\n"
-        f"            entity: {entity_id}\n"
-        f'            prefix: "{prefix}"\n'
-        f"            style:\n"
-        f"              top: {top}%\n"
-        f"              left: {left}%\n"
-        f"{style}\n"
-    )
+# Auf schmalen Bildschirmen (Smartphone) sind die beschrifteten Bilder kaum
+# lesbar (Labels überlappen, Schrift zu klein). Die Kacheln oben zeigen
+# dieselben Werte, daher werden die Bilder dort ausgeblendet. True = auch auf
+# dem Smartphone anzeigen (dann ganz unten).
+MOBILE_SHOW_IMAGES = False
+MOBILE_MAX_WIDTH_PX = 600
+
+# Kacheln "Status": (unique_id-Suffix, Name, Icon, volle Breite)
+STATUS_TILES = [
+    ("temperature_sensor_0", "Temperatur", None, False),
+    ("heater_load", "Heizleistung", None, False),
+    ("heater_step", "Heizstufe (Ist)", None, False),
+    ("control_connection", "Steuerverbindung", None, False),
+    ("error_status", "Gerätestatus", None, True),
+]
+
+# Karte "Senden an den ASKOHEAT+": alles, was Home Assistant an das Gerät
+# schreibt (Vorgaben, Quellen der Verknüpfung, Notbetrieb).
+COMMAND_ENTITIES = [
+    ("heater_step_target", "Ziel-Heizstufe"),
+    ("load_setpoint", "Leistungsvorgabe"),
+    ("setpoint_source_select", "↳ Leistungsvorgabe Quelle"),
+    ("load_feedin", "Einspeisewert"),
+    ("feedin_source_select", "↳ Einspeisewert Quelle"),
+    ("emergency_mode", "Notbetrieb"),
+]
+
+# Karte "Alle Werte (Details)": reine Anzeige-Werte (Fallback zu den Bildern).
+DETAIL_ENTITIES = [
+    ("error_status", "Gerätestatus"),
+    ("heater_step", "Heizstufe (Ist)"),
+    ("heater_load", "Heizleistung"),
+    ("temperature_sensor_0", "Temperatur T0"),
+    ("temperature_sensor_1", "Temperatur T1"),
+    ("temperature_sensor_2", "Temperatur T2"),
+    ("temperature_sensor_3", "Temperatur T3"),
+    ("temperature_sensor_4", "Temperatur T4"),
+    ("control_connection", "Steuerverbindung"),
+]
+
+MODE_EXPLANATION = """{% set m = states('MODE_ENTITY') %}
+**Aktiv: {{ {'monitoring': '👁 Monitoring', 'manual': '✋ Manuell', 'energy_manager': '⚡ Energiemanager'}.get(m, m) }}**
+
+| Betriebsart | Was macht Home Assistant? |
+|---|---|
+| 👁 **Monitoring** | Liest nur und schreibt **nie** an den ASKOHEAT+ (auch kein Notbetrieb). Ein anderer Regler, z. B. per Modbus, steuert ungestört. |
+| ✋ **Manuell** | Sendet nur Werte, die **du selbst** setzt. Werte ungleich 0 werden gehalten (sonst verfallen sie nach 60 s), 0 wird nicht gesendet. Keine Verknüpfung, nichts ändert sich automatisch. |
+| ⚡ **Energiemanager** | HA regelt **alles** (am Gerät Wizard „Home Assistant“ wählen). Verknüpfungen aktiv, der letzte Wert wird alle 15 s gesendet, auch bei 0 — sonst schaltet das Gerät nach 70 s ab. |
+
+Beim Wechsel lädt die Integration kurz neu; zuvor gesendete Werte verfallen am Gerät nach höchstens 60 s. Die Quellen-Auswahl (Einspeisewert/Leistungsvorgabe) wirkt nur im Energiemanager-Modus. Die Temperatur-Funktionen (Installer-Einstellungen) bleiben in allen Betriebsarten änderbar."""
 
 
-def render_view(device: dict) -> str:
+def _rows(ents: dict, spec: list[tuple[str, str]]) -> list[dict]:
+    """Entities-Karten-Zeilen für alle auf diesem Gerät vorhandenen Entities."""
+    return [{"entity": ents[suffix], "name": name} for suffix, name in spec if suffix in ents]
+
+
+def _state_label(ents: dict, suffix: str, prefix: str, top: float, left: float, bg: str) -> dict | None:
+    if suffix not in ents:
+        return None  # Entity auf diesem Gerät nicht vorhanden, still überspringen
+    return {
+        "type": "state-label",
+        "entity": ents[suffix],
+        "prefix": prefix,
+        "style": {
+            "top": f"{top}%",
+            "left": f"{left}%",
+            "color": "white",
+            "background-color": bg,
+            "padding": "2px 6px",
+            "border-radius": "6px",
+            "font-weight": "bold",
+            "font-size": "12px",
+        },
+    }
+
+
+def _desktop_only(card: dict) -> dict:
+    """Karte auf schmalen Bildschirmen ausblenden (siehe MOBILE_SHOW_IMAGES)."""
+    if not MOBILE_SHOW_IMAGES:
+        card["visibility"] = [
+            {"condition": "screen", "media_query": f"(min-width: {MOBILE_MAX_WIDTH_PX + 1}px)"}
+        ]
+    return card
+
+
+def build_view(device: dict) -> dict:
+    """Eine Sections-Ansicht pro Gerät: Spalten stapeln sich auf dem Smartphone von selbst."""
     ents = device["entities"]
-    path = slugify(device["title"])
+    title = device["title"]
 
-    sensor_labels = "".join(
-        render_label(ents.get(suffix), prefix, top, left, bg)
-        for suffix, prefix, top, left, bg in SENSOR_ELEMENTS
-    )
-    meter_labels = "".join(
-        render_label(ents.get(suffix), prefix, top, left, "rgba(0, 0, 0, 0.65)")
-        for suffix, prefix, top, left in METER_ELEMENTS
-    )
+    # --- Abschnitt 1: Status + Steuerung --------------------------------
+    # Herzschlag aus der last_update-Diagnose-Entity (siehe coordinator.py/
+    # sensor.py): last_updated eines gewöhnlichen Sensors ändert sich nur bei
+    # einer echten Wertänderung, nicht bei jedem Poll.
+    info_lines = []
+    if "last_update" in ents:
+        info_lines.append(
+            "🔄 Zuletzt aktualisiert: vor "
+            "{{ relative_time(as_datetime(states('" + ents["last_update"] + "'))) }}"
+        )
+    if device.get("host"):
+        info_lines.append(f"📡 Gerät: `{device['host']}`")
 
-    fallback_rows = "".join(
-        f"          - entity: {ents[suffix]}\n            name: {name}\n"
-        for suffix, name in FALLBACK_ENTITIES
-        if suffix in ents
-    )
-
-    # Herzschlag: Zeitpunkt des letzten erfolgreichen Polls, aus der
-    # last_update-Diagnose-Entity (siehe coordinator.py/sensor.py) statt aus
-    # last_updated eines gewöhnlichen Sensors — Home Assistant aktualisiert
-    # last_updated nämlich nur bei einer echten Wertänderung, nicht bei jedem
-    # Poll (bei konstanter Heizleistung stand hier sonst ein veralteter
-    # Zeitstempel, obwohl brav alle scan_interval-Sekunden gepollt wurde).
-    heartbeat_entity = ents.get("last_update")
-    heartbeat_line = (
-        "\n\n          🔄 Zuletzt aktualisiert: vor "
-        "{{ relative_time(as_datetime(states('" + heartbeat_entity + "'))) }}"
-        if heartbeat_entity
-        else ""
-    )
-
-    host = device.get("host")
-    ip_line = f"\n\n          📡 Gerät: `{host}`" if host else ""
-
-    temperature_history_entities = [
-        ents[key] for key in HISTORY_TEMPERATURE_KEYS if key in ents
+    status: list[dict] = [
+        {"type": "heading", "heading": title, "heading_style": "title", "icon": "mdi:radiator"},
     ]
-    load_history_entities = [ents[HISTORY_LOAD_KEY]] if HISTORY_LOAD_KEY in ents else []
+    if info_lines:
+        status.append({"type": "markdown", "content": "  \n".join(info_lines)})
+    for suffix, name, icon, full in STATUS_TILES:
+        if suffix not in ents:
+            continue
+        tile = {"type": "tile", "entity": ents[suffix], "name": name,
+                "grid_options": {"columns": "full" if full else 6}}
+        if icon:
+            tile["icon"] = icon
+        status.append(tile)
 
-    history_cards = ""
-    if temperature_history_entities:
-        entity_rows = "".join(f"          - {e}\n" for e in temperature_history_entities)
-        history_cards += f"""      - type: history-graph
-        title: Temperaturverlauf (Sensor 0-4)
-        hours_to_show: 24
-        entities:
-{entity_rows}"""
-    if load_history_entities:
-        entity_rows = "".join(f"          - {e}\n" for e in load_history_entities)
-        history_cards += f"""      - type: history-graph
-        title: Heizleistungsverlauf
-        hours_to_show: 24
-        entities:
-{entity_rows}"""
+    status.append({"type": "heading", "heading": "Steuerung", "heading_style": "subtitle",
+                   "icon": "mdi:remote"})
+    mode_entity = ents.get("control_mode")
+    if mode_entity:
+        status.append({
+            "type": "entities", "title": "Betriebsart", "show_header_toggle": False,
+            "entities": [{"entity": mode_entity, "name": "Wie weit steuert Home Assistant?"}],
+        })
+        status.append({"type": "markdown",
+                       "content": MODE_EXPLANATION.replace("MODE_ENTITY", mode_entity)})
+    command_rows = _rows(ents, COMMAND_ENTITIES)
+    if command_rows:
+        status.append({"type": "entities", "title": "Senden an den ASKOHEAT+",
+                       "show_header_toggle": False, "entities": command_rows})
+    status.append({"type": "entities", "title": "Alle Werte (Details)",
+                   "show_header_toggle": False, "entities": _rows(ents, DETAIL_ENTITIES)})
 
-    # Layout nach Andreas' Skizze (Pfeile auf Screenshot, 2026-09-26): drei
-    # Spalten nebeneinander statt der Standard-Masonry-Ansicht (die Karten
-    # nur nach Höhe balanciert, keine feste Spalten-Zuordnung erlaubt).
-    # Links: Fallback-Tabelle. Mitte: Zählerschrank-Bild, darunter das
-    # Heizstab-Bild (beide in einem vertical-stack). Rechts: die beiden
-    # Verlaufs-Grafen (ebenfalls vertical-stack). horizontal-stack/
-    # vertical-stack sind die einzigen Lovelace-Kartentypen, die eine exakte
-    # Spalten-Position statt einer Höhen-Heuristik garantieren.
-    temperature_rows = ""
+    # --- Abschnitt 2: Verlauf + Temperatur-Funktionen -------------------
+    history: list[dict] = [
+        {"type": "heading", "heading": "Verlauf", "heading_style": "subtitle", "icon": "mdi:chart-line"}
+    ]
+    temp_entities = [ents[k] for k in HISTORY_TEMPERATURE_KEYS if k in ents]
+    if temp_entities:
+        history.append({"type": "history-graph", "title": "Temperaturverlauf (Sensor 0-4)",
+                        "hours_to_show": 24, "entities": temp_entities})
+    if HISTORY_LOAD_KEY in ents:
+        history.append({"type": "history-graph", "title": "Heizleistungsverlauf",
+                        "hours_to_show": 24, "entities": [ents[HISTORY_LOAD_KEY]]})
+
+    function_rows: list[dict] = []
     for section_title, rows in TEMPERATURE_FUNCTION_SECTIONS:
-        present = [(suffix, name) for suffix, name in rows if suffix in ents]
+        present = _rows(ents, rows)
         if not present:
             continue
         if section_title:
-            temperature_rows += f"          - type: section\n            label: {section_title}\n"
-        temperature_rows += "".join(
-            f"          - entity: {ents[suffix]}\n            name: {name}\n"
-            for suffix, name in present
-        )
+            function_rows.append({"type": "section", "label": section_title})
+        function_rows.extend(present)
+    functions: list[dict] = []
+    if function_rows:
+        functions = [
+            {"type": "heading", "heading": "Temperatur-Funktionen", "heading_style": "subtitle",
+             "icon": "mdi:thermometer-auto"},
+            {"type": "entities", "show_header_toggle": False, "entities": function_rows},
+        ]
 
-    # Linke Spalte: Fallback-Tabelle, darunter die Temperatur-Funktionen
-    # (eine vierte Spalte wäre auf normalen Bildschirmen zu schmal).
-    # Betriebsart ganz oben: Auswahl plus Erklärung, die die aktive Stufe zeigt
-    # (der Select liefert den Schlüssel, daher die Übersetzung im Template).
-    mode_entity = ents.get("control_mode")
-    mode_cards = ""
-    if mode_entity:
-        mode_cards = f"""          - type: entities
-            title: Betriebsart
-            show_header_toggle: false
-            entities:
-              - entity: {mode_entity}
-                name: Wie weit steuert Home Assistant?
-          - type: markdown
-            content: |
-              {{% set m = states('{mode_entity}') %}}
-              **Aktiv: {{{{ {{'monitoring': '👁 Monitoring', 'manual': '✋ Manuell', 'energy_manager': '⚡ Energiemanager'}}.get(m, m) }}}}**
+    # --- Abschnitt 3: Bilder (nur Desktop, siehe MOBILE_SHOW_IMAGES) -----
+    sensor_elements = [
+        e for e in (_state_label(ents, *args) for args in SENSOR_ELEMENTS) if e
+    ]
+    meter_elements = [
+        e for e in (
+            _state_label(ents, suffix, prefix, top, left, "rgba(0, 0, 0, 0.65)")
+            for suffix, prefix, top, left in METER_ELEMENTS
+        ) if e
+    ]
+    images: list[dict] = [
+        _desktop_only({"type": "heading", "heading": "Temperaturen & Leistung",
+                       "heading_style": "subtitle", "icon": "mdi:thermometer"}),
+        _desktop_only({"type": "picture-elements", "image": "/local/askoheat_plus/boiler-sensors.png",
+                       "elements": sensor_elements}),
+        _desktop_only({"type": "heading", "heading": "Einspeisewert & Leistungsvorgabe am Zählerschrank",
+                       "heading_style": "subtitle", "icon": "mdi:meter-electric"}),
+        _desktop_only({"type": "picture-elements", "image": "/local/askoheat_plus/boiler-meter.png",
+                       "elements": meter_elements}),
+    ]
 
-              | Betriebsart | Was macht Home Assistant? |
-              |---|---|
-              | 👁 **Monitoring** | Liest nur und schreibt **nie** an den ASKOHEAT+ (auch kein Notbetrieb). Ein anderer Regler, z. B. per Modbus, steuert ungestört. |
-              | ✋ **Manuell** | Sendet nur Werte, die **du selbst** setzt. Werte ungleich 0 werden gehalten (sonst verfallen sie nach 60 s), 0 wird nicht gesendet. Keine Verknüpfung, nichts ändert sich automatisch. |
-              | ⚡ **Energiemanager** | HA regelt **alles** (am Gerät Wizard „Home Assistant“ wählen). Verknüpfungen aktiv, der letzte Wert wird alle 15 s gesendet, auch bei 0 — sonst schaltet das Gerät nach 70 s ab. |
+    sections = [{"type": "grid", "cards": status},
+                {"type": "grid", "cards": history + functions},
+                {"type": "grid", "cards": images}]
+    if not MOBILE_SHOW_IMAGES:
+        # Der Bilder-Abschnitt ist auf dem Smartphone komplett leer; eine leere
+        # Section würde dort nur Abstand erzeugen.
+        sections[2]["visibility"] = [
+            {"condition": "screen", "media_query": f"(min-width: {MOBILE_MAX_WIDTH_PX + 1}px)"}
+        ]
+    return {"title": title, "path": slugify(title), "icon": "mdi:radiator",
+            "type": "sections", "max_columns": 3, "sections": sections}
 
-              Beim Wechsel lädt die Integration kurz neu; zuvor gesendete Werte verfallen am Gerät nach höchstens 60 s. Die Quellen-Auswahl (Einspeisewert/Leistungsvorgabe) wirkt nur im Energiemanager-Modus. Die Temperatur-Funktionen (Installer-Einstellungen) bleiben in allen Betriebsarten änderbar.
-"""
 
-    fallback_card = f"""      - type: vertical-stack
-        cards:
-{mode_cards}          - type: entities
-            title: Alle Werte (Fallback / Details)
-            entities:
-{textwrap.indent(fallback_rows, "    ")}"""
-    if temperature_rows:
-        fallback_card += f"""          - type: entities
-            title: Temperatur-Funktionen
-            show_header_toggle: false
-            entities:
-{textwrap.indent(temperature_rows, "    ")}"""
+def _str_presenter(dumper: yaml.Dumper, data: str):
+    """Mehrzeilige Texte (Markdown) als lesbaren Block-Text (|) statt mit Escapes ausgeben."""
+    if "\n" in data:
+        return dumper.represent_scalar("tag:yaml.org,2002:str", data, style="|")
+    return dumper.represent_scalar("tag:yaml.org,2002:str", data)
 
-    meter_and_sensor_cards = f"""      - type: markdown
-        content: >
-          ## {device["title"]} — Temperaturen & Leistung{heartbeat_line}{ip_line}
 
-      - type: picture-elements
-        image: /local/askoheat_plus/boiler-sensors.png
-        elements:
-{sensor_labels}
-      - type: markdown
-        content: >
-          ## Einspeisewert & Leistungsvorgabe am Zählerschrank
+class _Dumper(yaml.SafeDumper):
+    def ignore_aliases(self, data) -> bool:  # keine &/* Anker (siehe Kopfkommentar)
+        return True
 
-      - type: picture-elements
-        image: /local/askoheat_plus/boiler-meter.png
-        elements:
-{meter_labels}"""
 
-    history_column = (
-        f"""          - type: vertical-stack
-            cards:
-{textwrap.indent(history_cards, "        ")}"""
-        if history_cards
-        else ""
-    )
+_Dumper.add_representer(str, _str_presenter)
 
-    # type: panel: die Standard-Masonry-Ansicht behandelt jede Top-Level-
-    # Karte (auch einen horizontal-stack) als EINE Karte und begrenzt sie auf
-    # eine einzelne Masonry-Spaltenbreite (~500px) — bei nur einer Karte in
-    # "cards:" wirkt das wie ein winziges, zentriertes Fenster, in dem sich
-    # dann auch noch die drei inneren Spalten drängen (genau das Problem aus
-    # Andreas' Screenshot). Panel-Ansichten geben der einzigen Karte dagegen
-    # die volle Breite der Ansicht, ohne Spalten-Begrenzung.
-    return f"""  - title: {device["title"]}
-    path: {path}
-    icon: mdi:radiator
-    type: panel
-    cards:
-      - type: horizontal-stack
-        cards:
-{textwrap.indent(fallback_card, "    ")}
-          - type: vertical-stack
-            cards:
-{textwrap.indent(meter_and_sensor_cards, "        ")}
-{history_column}"""
+
+def render_view(device: dict) -> str:
+    text = yaml.dump([build_view(device)], Dumper=_Dumper, allow_unicode=True,
+                     sort_keys=False, width=1000, default_flow_style=False)
+    return textwrap.indent(text, "  ")
 
 
 def main() -> None:
@@ -386,7 +406,7 @@ title: ASKOHEAT+
 views:
 """
 
-    views = "\n".join(render_view(d) for d in devices)
+    views = "".join(render_view(d) for d in devices)
     OUTPUT_PATH.write_text(header + views + "\n")
     print(f"Wrote {OUTPUT_PATH} with {len(devices)} device view(s):")
     for d in devices:

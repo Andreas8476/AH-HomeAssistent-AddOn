@@ -574,6 +574,16 @@ project).
 - Dashboard: "Operating mode" card with the selector and an explanation of the
   active mode. Details: [02_api-reference.md](02_api-reference.md).
 
+## 2026-11-29 — v0.15.0: dashboard as sections view, preview tool
+
+- At Andreas' remark (smartphone: pictures and columns barely readable):
+  rebuilt as `type: sections`, new card "Send to the ASKOHEAT+" with all send
+  commands plus "All values (details)" in the control section, status tiles at
+  the top, pictures only on wide screens.
+- `dashboard/preview.py` (Chromium + Playwright) for screenshots; Chromium and
+  Node.js are installed on the host. Visual checking against the real
+  dashboard needs a long-lived access token created by the user.
+
 ## Open points (TODO)
 
 - **Listing in the official HACS default store:** in preparation (Andreas
