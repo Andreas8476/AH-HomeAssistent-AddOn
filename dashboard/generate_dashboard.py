@@ -171,8 +171,8 @@ STATUS_TILES = [
     ("temperature_sensor_0", "Temperatur", None, False),
     ("heater_load", "Heizleistung", None, False),
     ("heater_step", "Heizstufe (Ist)", None, False),
-    ("control_connection", "Steuerverbindung", None, False),
-    ("error_status", "Gerätestatus", None, True),
+    ("error_status", "Gerätestatus", None, False),
+    ("control_connection", "Steuerverbindung", None, True),
 ]
 
 # Karte "Senden an den ASKOHEAT+": alles, was Home Assistant an das Gerät
@@ -196,19 +196,28 @@ DETAIL_ENTITIES = [
     ("temperature_sensor_2", "Temperatur T2"),
     ("temperature_sensor_3", "Temperatur T3"),
     ("temperature_sensor_4", "Temperatur T4"),
-    ("control_connection", "Steuerverbindung"),
+    ("control_connection", "Verbindung"),
 ]
 
 MODE_EXPLANATION = """{% set m = states('MODE_ENTITY') %}
-**Aktiv: {{ {'monitoring': '👁 Monitoring', 'manual': '✋ Manuell', 'energy_manager': '⚡ Energiemanager'}.get(m, m) }}**
+{% set d = {
+  'monitoring': ('👁 Monitoring', 'HA liest nur und schreibt nie an den ASKOHEAT+.'),
+  'manual': ('✋ Manuell', 'HA sendet nur Werte, die du selbst setzt.'),
+  'energy_manager': ('⚡ Energiemanager', 'HA regelt alles und sendet dauerhaft.')
+} %}
+{% set i = d.get(m, (m, '')) %}
+**Aktiv: {{ i[0] }}** – {{ i[1] }}
 
-| Betriebsart | Was macht Home Assistant? |
-|---|---|
-| 👁 **Monitoring** | Liest nur und schreibt **nie** an den ASKOHEAT+ (auch kein Notbetrieb). Ein anderer Regler, z. B. per Modbus, steuert ungestört. |
-| ✋ **Manuell** | Sendet nur Werte, die **du selbst** setzt. Werte ungleich 0 werden gehalten (sonst verfallen sie nach 60 s), 0 wird nicht gesendet. Keine Verknüpfung, nichts ändert sich automatisch. |
-| ⚡ **Energiemanager** | HA regelt **alles** (am Gerät Wizard „Home Assistant“ wählen). Verknüpfungen aktiv, der letzte Wert wird alle 15 s gesendet, auch bei 0 — sonst schaltet das Gerät nach 70 s ab. |
+<details>
+<summary>Alle Betriebsarten erklärt</summary>
 
-Beim Wechsel lädt die Integration kurz neu; zuvor gesendete Werte verfallen am Gerät nach höchstens 60 s. Die Quellen-Auswahl (Einspeisewert/Leistungsvorgabe) wirkt nur im Energiemanager-Modus. Die Temperatur-Funktionen (Installer-Einstellungen) bleiben in allen Betriebsarten änderbar."""
+- 👁 **Monitoring** – Liest nur und schreibt **nie** an den ASKOHEAT+ (auch kein Notbetrieb). Ein anderer Regler, z. B. per Modbus, steuert ungestört.
+- ✋ **Manuell** – Sendet nur Werte, die **du selbst** setzt. Werte ungleich 0 werden gehalten (sonst verfallen sie nach 60 s), 0 wird nicht gesendet. Keine Verknüpfung, nichts ändert sich automatisch.
+- ⚡ **Energiemanager** – HA regelt **alles** (am Gerät Wizard „Home Assistant“ wählen). Verknüpfungen aktiv, der letzte Wert wird alle 15 s gesendet, auch bei 0 — sonst schaltet das Gerät nach 70 s ab.
+
+Beim Wechsel lädt die Integration kurz neu; zuvor gesendete Werte verfallen am Gerät nach höchstens 60 s. Die Quellen-Auswahl (Einspeisewert/Leistungsvorgabe) wirkt nur im Energiemanager-Modus. Die Temperatur-Funktionen (Installer-Einstellungen) bleiben in allen Betriebsarten änderbar.
+
+</details>"""
 
 
 def _rows(ents: dict, spec: list[tuple[str, str]]) -> list[dict]:
@@ -300,10 +309,10 @@ def build_view(device: dict) -> dict:
     ]
     temp_entities = [ents[k] for k in HISTORY_TEMPERATURE_KEYS if k in ents]
     if temp_entities:
-        history.append({"type": "history-graph", "title": "Temperaturverlauf (Sensor 0-4)",
+        history.append({"type": "history-graph", "title": "Temperaturen T0–T4",
                         "hours_to_show": 24, "entities": temp_entities})
     if HISTORY_LOAD_KEY in ents:
-        history.append({"type": "history-graph", "title": "Heizleistungsverlauf",
+        history.append({"type": "history-graph", "title": "Heizleistung",
                         "hours_to_show": 24, "entities": [ents[HISTORY_LOAD_KEY]]})
 
     function_rows: list[dict] = []

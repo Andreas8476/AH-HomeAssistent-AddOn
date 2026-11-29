@@ -47,13 +47,13 @@ views:
         grid_options:
           columns: 6
       - type: tile
-        entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_steuerverbindung
-        name: Steuerverbindung
+        entity: sensor.ahf280_ti_plus_15_8_geratestatus
+        name: Gerätestatus
         grid_options:
           columns: 6
       - type: tile
-        entity: sensor.ahf280_ti_plus_15_8_geratestatus
-        name: Gerätestatus
+        entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_steuerverbindung
+        name: Steuerverbindung
         grid_options:
           columns: full
       - type: heading
@@ -69,15 +69,24 @@ views:
       - type: markdown
         content: |-
           {% set m = states('select.arbeitszimmer_ahf280_ti_plus_15_8_betriebsart') %}
-          **Aktiv: {{ {'monitoring': '👁 Monitoring', 'manual': '✋ Manuell', 'energy_manager': '⚡ Energiemanager'}.get(m, m) }}**
+          {% set d = {
+            'monitoring': ('👁 Monitoring', 'HA liest nur und schreibt nie an den ASKOHEAT+.'),
+            'manual': ('✋ Manuell', 'HA sendet nur Werte, die du selbst setzt.'),
+            'energy_manager': ('⚡ Energiemanager', 'HA regelt alles und sendet dauerhaft.')
+          } %}
+          {% set i = d.get(m, (m, '')) %}
+          **Aktiv: {{ i[0] }}** – {{ i[1] }}
 
-          | Betriebsart | Was macht Home Assistant? |
-          |---|---|
-          | 👁 **Monitoring** | Liest nur und schreibt **nie** an den ASKOHEAT+ (auch kein Notbetrieb). Ein anderer Regler, z. B. per Modbus, steuert ungestört. |
-          | ✋ **Manuell** | Sendet nur Werte, die **du selbst** setzt. Werte ungleich 0 werden gehalten (sonst verfallen sie nach 60 s), 0 wird nicht gesendet. Keine Verknüpfung, nichts ändert sich automatisch. |
-          | ⚡ **Energiemanager** | HA regelt **alles** (am Gerät Wizard „Home Assistant“ wählen). Verknüpfungen aktiv, der letzte Wert wird alle 15 s gesendet, auch bei 0 — sonst schaltet das Gerät nach 70 s ab. |
+          <details>
+          <summary>Alle Betriebsarten erklärt</summary>
+
+          - 👁 **Monitoring** – Liest nur und schreibt **nie** an den ASKOHEAT+ (auch kein Notbetrieb). Ein anderer Regler, z. B. per Modbus, steuert ungestört.
+          - ✋ **Manuell** – Sendet nur Werte, die **du selbst** setzt. Werte ungleich 0 werden gehalten (sonst verfallen sie nach 60 s), 0 wird nicht gesendet. Keine Verknüpfung, nichts ändert sich automatisch.
+          - ⚡ **Energiemanager** – HA regelt **alles** (am Gerät Wizard „Home Assistant“ wählen). Verknüpfungen aktiv, der letzte Wert wird alle 15 s gesendet, auch bei 0 — sonst schaltet das Gerät nach 70 s ab.
 
           Beim Wechsel lädt die Integration kurz neu; zuvor gesendete Werte verfallen am Gerät nach höchstens 60 s. Die Quellen-Auswahl (Einspeisewert/Leistungsvorgabe) wirkt nur im Energiemanager-Modus. Die Temperatur-Funktionen (Installer-Einstellungen) bleiben in allen Betriebsarten änderbar.
+
+          </details>
       - type: entities
         title: Senden an den ASKOHEAT+
         show_header_toggle: false
@@ -115,7 +124,7 @@ views:
         - entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_4
           name: Temperatur T4
         - entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_steuerverbindung
-          name: Steuerverbindung
+          name: Verbindung
     - type: grid
       cards:
       - type: heading
@@ -123,7 +132,7 @@ views:
         heading_style: subtitle
         icon: mdi:chart-line
       - type: history-graph
-        title: Temperaturverlauf (Sensor 0-4)
+        title: Temperaturen T0–T4
         hours_to_show: 24
         entities:
         - sensor.ahf280_ti_plus_15_8_temperatur
@@ -132,7 +141,7 @@ views:
         - sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_3
         - sensor.arbeitszimmer_ahf280_ti_plus_15_8_temperatur_sensor_4
       - type: history-graph
-        title: Heizleistungsverlauf
+        title: Heizleistung
         hours_to_show: 24
         entities:
         - sensor.ahf280_ti_plus_15_8_heizleistung
@@ -374,13 +383,13 @@ views:
         grid_options:
           columns: 6
       - type: tile
-        entity: sensor.heizungsraum_sonnenbooster_52_kw_steuerverbindung
-        name: Steuerverbindung
+        entity: sensor.sonnenbooster_52_kw_geratestatus
+        name: Gerätestatus
         grid_options:
           columns: 6
       - type: tile
-        entity: sensor.sonnenbooster_52_kw_geratestatus
-        name: Gerätestatus
+        entity: sensor.heizungsraum_sonnenbooster_52_kw_steuerverbindung
+        name: Steuerverbindung
         grid_options:
           columns: full
       - type: heading
@@ -396,15 +405,24 @@ views:
       - type: markdown
         content: |-
           {% set m = states('select.heizungsraum_sonnenbooster_52_kw_betriebsart') %}
-          **Aktiv: {{ {'monitoring': '👁 Monitoring', 'manual': '✋ Manuell', 'energy_manager': '⚡ Energiemanager'}.get(m, m) }}**
+          {% set d = {
+            'monitoring': ('👁 Monitoring', 'HA liest nur und schreibt nie an den ASKOHEAT+.'),
+            'manual': ('✋ Manuell', 'HA sendet nur Werte, die du selbst setzt.'),
+            'energy_manager': ('⚡ Energiemanager', 'HA regelt alles und sendet dauerhaft.')
+          } %}
+          {% set i = d.get(m, (m, '')) %}
+          **Aktiv: {{ i[0] }}** – {{ i[1] }}
 
-          | Betriebsart | Was macht Home Assistant? |
-          |---|---|
-          | 👁 **Monitoring** | Liest nur und schreibt **nie** an den ASKOHEAT+ (auch kein Notbetrieb). Ein anderer Regler, z. B. per Modbus, steuert ungestört. |
-          | ✋ **Manuell** | Sendet nur Werte, die **du selbst** setzt. Werte ungleich 0 werden gehalten (sonst verfallen sie nach 60 s), 0 wird nicht gesendet. Keine Verknüpfung, nichts ändert sich automatisch. |
-          | ⚡ **Energiemanager** | HA regelt **alles** (am Gerät Wizard „Home Assistant“ wählen). Verknüpfungen aktiv, der letzte Wert wird alle 15 s gesendet, auch bei 0 — sonst schaltet das Gerät nach 70 s ab. |
+          <details>
+          <summary>Alle Betriebsarten erklärt</summary>
+
+          - 👁 **Monitoring** – Liest nur und schreibt **nie** an den ASKOHEAT+ (auch kein Notbetrieb). Ein anderer Regler, z. B. per Modbus, steuert ungestört.
+          - ✋ **Manuell** – Sendet nur Werte, die **du selbst** setzt. Werte ungleich 0 werden gehalten (sonst verfallen sie nach 60 s), 0 wird nicht gesendet. Keine Verknüpfung, nichts ändert sich automatisch.
+          - ⚡ **Energiemanager** – HA regelt **alles** (am Gerät Wizard „Home Assistant“ wählen). Verknüpfungen aktiv, der letzte Wert wird alle 15 s gesendet, auch bei 0 — sonst schaltet das Gerät nach 70 s ab.
 
           Beim Wechsel lädt die Integration kurz neu; zuvor gesendete Werte verfallen am Gerät nach höchstens 60 s. Die Quellen-Auswahl (Einspeisewert/Leistungsvorgabe) wirkt nur im Energiemanager-Modus. Die Temperatur-Funktionen (Installer-Einstellungen) bleiben in allen Betriebsarten änderbar.
+
+          </details>
       - type: entities
         title: Senden an den ASKOHEAT+
         show_header_toggle: false
@@ -442,7 +460,7 @@ views:
         - entity: sensor.sonnenbooster_52_kw_temperatur_sensor_4
           name: Temperatur T4
         - entity: sensor.heizungsraum_sonnenbooster_52_kw_steuerverbindung
-          name: Steuerverbindung
+          name: Verbindung
     - type: grid
       cards:
       - type: heading
@@ -450,7 +468,7 @@ views:
         heading_style: subtitle
         icon: mdi:chart-line
       - type: history-graph
-        title: Temperaturverlauf (Sensor 0-4)
+        title: Temperaturen T0–T4
         hours_to_show: 24
         entities:
         - sensor.sonnenbooster_52_kw_temperatur
@@ -459,7 +477,7 @@ views:
         - sensor.sonnenbooster_52_kw_temperatur_sensor_3
         - sensor.sonnenbooster_52_kw_temperatur_sensor_4
       - type: history-graph
-        title: Heizleistungsverlauf
+        title: Heizleistung
         hours_to_show: 24
         entities:
         - sensor.sonnenbooster_52_kw_heizleistung

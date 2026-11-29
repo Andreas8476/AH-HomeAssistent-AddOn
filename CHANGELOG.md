@@ -23,6 +23,10 @@ Ausführlichere, erzählende Projekt-Historie (inkl. Begründungen/Entscheidunge
   HACS-Prüfung (hacs/default#12952). README, Doku, Issue-Vorlagen und
   Dashboard-Generator verweisen auf die neuen Pfade; ältere Einträge in
   diesem Changelog nennen noch die alten.
+- Dashboard auf dem Smartphone überarbeitet (mit Screenshots geprüft): die
+  Betriebsart-Erklärung zeigt nur die aktive Stufe, die Gesamtübersicht
+  klappt auf; Steuerverbindung als volle Kachel (Wert nicht mehr
+  abgeschnitten); kürzere Titel der Verlauf-Grafen.
 
 ## [0.15.0] - 2026-11-29
 
