@@ -64,6 +64,47 @@ The documentation is available in German and English. The integration was develo
 Questions, bugs and wishes are welcome here or as an issue on GitHub.
 ```
 
+### Überarbeiteter Beitrag (Stand 2026-11-29, v0.15.2)
+
+Dieser Text ersetzt den ersten Beitrag (Stift-Symbol unter dem Beitrag),
+damit neue Leser den richtigen Stand sehen. Bearbeitungen lösen keine
+Benachrichtigung aus, deshalb zusätzlich die kurze Antwort im Nachtrag unten.
+Beim Bearbeiten die Bilder durch die neuen ersetzen:
+`HA_AH_Ausschnitt_Dashboard.png`, `HA_AH_Dashboard_Smartphone.png` und
+`HA_AH_Ausschnitt_Einstellungen.png` (aus `docs/product_pics/`).
+
+Zu den getesteten Geräten: Voll getestet (Lesen und Steuern) ist nur der
+Flansch-Heizstab mit 19 Stufen. Das zweite Gerät (5,2-kW-Variante) ist der
+produktive Heizstab, wird von Solar Manager gesteuert und steht in der
+Betriebsart Monitoring; dort wird bewusst nichts geschrieben.
+
+```markdown
+Hi everyone,
+
+I built a custom integration for the **ASKOHEAT+ PV heating element by Askoma** and wanted to share it. It talks directly to the device over its local interface, so no cloud is needed.
+
+**What it can do**
+- Read all values: temperatures (sensors 0–4), heating power, heater step, status and errors
+- Control: heater step, load setpoint, feed-in value, emergency mode. Values are sent as HTTP PUT with JSON, so the device shows "HTTP PUT JSON connected"; older firmware falls back automatically.
+- **Operating mode** with three levels: *Monitoring* (Home Assistant only reads), *Manual* (only values you set yourself) and *Energy manager* (Home Assistant controls everything and keeps sending). Switchable right in the dashboard. If your heating element is controlled by something else (e.g. Solar Manager or a Modbus master), use Monitoring.
+- Link the feed-in value or load setpoint to your meter or inverter sensor without any automation. You can pick the source right in the dashboard.
+- Configure all temperature functions of the device's web UI from Home Assistant: heat pump request, minimum temperature, low tariff, feed-in value, load setpoint, heater step, legionella protection (switches, temperatures, time windows, sensor selection)
+- Ready-made dashboard, generated automatically per device: status tiles, all send commands in one card, history graphs, images of the heating element, and a layout that works on a phone
+- Several devices at once
+
+**Installation:** ASKOHEAT+ is in the default catalog. On Home Assistant 2026.11 or newer open Settings → Marketplace, search for "ASKOHEAT+" and install it. On 2026.10 or older, search for it in HACS. No custom repository and no GitHub login needed. Updates show up under Settings → Updates.
+
+**Tested** with a flange heater with 19 stages (reading and controlling). A second device, a 5.2 kW variant, runs here read-only in Monitoring mode because it is controlled by Solar Manager. I would be especially happy about feedback from other models.
+
+**Please note:** this is a private project and not official software of ASKOMA AG. Askoma is not involved in it and does not provide any support for it. Please don't contact Askoma about this integration; use this thread or an issue on GitHub instead.
+
+Repo, docs and screenshots: https://github.com/Andreas8476/AH-HomeAssistent-AddOn
+
+The documentation is available in German and English. The integration was developed with the help of Claude (an AI assistant).
+
+Questions, bugs and wishes are welcome here or as an issue on GitHub.
+```
+
 ### Nachtrag zum veröffentlichten Forumsbeitrag (Vorschlag)
 
 Der oben veröffentlichte Text (2026-10-29) nennt noch das benutzerdefinierte

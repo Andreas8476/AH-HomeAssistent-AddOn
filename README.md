@@ -132,6 +132,11 @@ Documentation in English:
 [`01_overview.md`](docs/en/01_overview.md)).
 Bugs and wishes: [GitHub issues](https://github.com/Andreas8476/AH-HomeAssistent-AddOn/issues).
 
+This is a **private project, not official software of ASKOMA AG**. Askoma is not
+involved and provides no support for it, please use GitHub issues or the forum.
+Fully tested with a flange heater with 19 stages; a second device (5.2 kW
+variant) runs read-only in monitoring mode because Solar Manager controls it.
+
 ## Repositories
 
 - **[GitLab](https://gitlab.com/SyberAlf/ah-homeassistent-addon)** — Haupt-Repo für die Entwicklung.
@@ -149,7 +154,17 @@ Entwickelt von **Andreas Stegemann** in Zusammenarbeit mit **Claude**
 > Dieses Projekt ist jedoch ein **privates Projekt für den Eigengebrauch** und
 > **keine offizielle Software der ASKOMA AG** — es basiert auf öffentlich
 > zugänglicher Herstellerdokumentation der REST-Schnittstelle (und der Modbus-
-> Registerdoku für die Status-Bits).
+> Registerdoku für die Status-Bits). ASKOMA ist an diesem Projekt **nicht
+> beteiligt** und leistet dafür **keinen Support**. Bitte wende dich bei Fragen
+> oder Fehlern nicht an Askoma, sondern an das Forum oder die
+> [Issues auf GitHub](https://github.com/Andreas8476/AH-HomeAssistent-AddOn/issues).
+
+## Getestet
+
+Voll getestet (Lesen und Steuern) mit einem **Flansch-Heizstab mit 19 Stufen**.
+Ein zweites Gerät (5,2-kW-Variante) läuft nur lesend in der Betriebsart
+Monitoring, weil es von einem anderen System (Solar Manager) gesteuert wird.
+Rückmeldungen zu anderen Modellen sind willkommen.
 
 ## Lizenz
 

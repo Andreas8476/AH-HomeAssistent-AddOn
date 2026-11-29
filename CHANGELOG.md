@@ -12,6 +12,14 @@ Ausführlichere, erzählende Projekt-Historie (inkl. Begründungen/Entscheidunge
 
 ## [Unreleased]
 
+### Dokumentation
+
+- README: Klarstellung, dass ASKOMA an dem Projekt nicht beteiligt ist und
+  keinen Support leistet; neuer Abschnitt "Getestet" (Flansch-Heizstab mit
+  19 Stufen voll getestet, zweites Gerät nur lesend im Monitoring).
+- `14_community.md`: überarbeiteter Forumsbeitrag (Marketplace, Betriebsart,
+  PUT-JSON, Smartphone-Dashboard, Hinweis zu ASKOMA, getestete Geräte).
+
 ## [0.15.2] - 2026-11-29
 
 ### Dokumentation
