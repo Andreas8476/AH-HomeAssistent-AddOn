@@ -198,6 +198,9 @@
       "emergency_mode": {
         "name": "Emergency mode"
       },
+      "heartbeat": {
+        "name": "Permanent heartbeat"
+      },
       "heat_pump_request_enabled": {
         "name": "Heat pump request/emergency temperature enabled"
       },
@@ -280,7 +283,7 @@
           "heartbeat": "Permanent heartbeat (keep sending value 0)"
         },
         "data_description": {
-          "heartbeat": "For use with the \"Home Assistant\" wizard on the ASKOHEAT+: HA resends the last set value every 15 s even at 0, so the device permanently shows \"connected\" and does not switch off. Caution: overwrites setpoints from other controllers (e.g. via Modbus) once HA has set a value."
+          "heartbeat": "For use with the \"Home Assistant\" wizard on the ASKOHEAT+: HA resends the last set value every 15 s even at 0, so the device permanently shows \"connected\" and does not switch off. Default: on. Also available as a switch on the dashboard. Turn off if HA only monitors or another controller (e.g. via Modbus) is in charge, since 0 overwrites its setpoints."
         }
       }
     }

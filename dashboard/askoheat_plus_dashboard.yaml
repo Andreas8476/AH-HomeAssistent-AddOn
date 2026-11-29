@@ -51,6 +51,8 @@ views:
                     name: Notbetrieb
                   - entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_steuerverbindung
                     name: Steuerverbindung
+                  - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_dauer_heartbeat
+                    name: Dauer-Heartbeat (HA ist Energiemanager)
               - type: entities
                 title: Temperatur-Funktionen
                 show_header_toggle: false
@@ -299,6 +301,8 @@ views:
                     name: Notbetrieb
                   - entity: sensor.heizungsraum_sonnenbooster_52_kw_steuerverbindung
                     name: Steuerverbindung
+                  - entity: switch.heizungsraum_sonnenbooster_52_kw_dauer_heartbeat
+                    name: Dauer-Heartbeat (HA ist Energiemanager)
               - type: entities
                 title: Temperatur-Funktionen
                 show_header_toggle: false

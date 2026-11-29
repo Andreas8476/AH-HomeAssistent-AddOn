@@ -89,6 +89,7 @@ FALLBACK_ENTITIES = [
     ("feedin_source_select", "↳ Einspeisewert Quelle"),
     ("emergency_mode", "Notbetrieb"),
     ("control_connection", "Steuerverbindung"),
+    ("heartbeat", "Dauer-Heartbeat (HA ist Energiemanager)"),
 ]
 
 # Karte "Temperatur-Funktionen", aufgebaut wie die gleichnamige Kachel der

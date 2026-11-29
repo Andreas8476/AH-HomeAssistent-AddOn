@@ -28,6 +28,7 @@ from .const import (
     CMD_LOAD_FEEDIN,
     CMD_LOAD_SETPOINT,
     CONF_HEARTBEAT,
+    HEARTBEAT_DEFAULT,
     JSON_HEATER_STEP,
     JSON_LOAD_FEEDIN,
     JSON_LOAD_SETPOINT,
@@ -175,14 +176,14 @@ class AskoheatNumber(AskoheatEntity, NumberEntity):
         """Ob der zuletzt gesetzte Wert weitergesendet werden soll.
 
         Immer bei Wert ungleich 0; bei 0 nur mit aktivem Dauer-Heartbeat
-        (Option CONF_HEARTBEAT), sofern HA überhaupt schon einen Wert gesetzt hat.
+        (Option CONF_HEARTBEAT, Standard an), sofern HA überhaupt schon einen Wert gesetzt hat.
         """
         if self._last_set_value is None:
             return False
         if self._last_set_value:
             return True
         entry = self.coordinator.config_entry
-        return bool(entry is not None and entry.options.get(CONF_HEARTBEAT, False))
+        return bool(entry is not None and entry.options.get(CONF_HEARTBEAT, HEARTBEAT_DEFAULT))
 
     def _start_keepalive(self) -> None:
         self._stop_keepalive()

@@ -12,6 +12,20 @@ Ausführlichere, erzählende Projekt-Historie (inkl. Begründungen/Entscheidunge
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-11-29
+
+### Geändert
+
+- **Dauer-Heartbeat ist jetzt standardmäßig an**: ist am Gerät der PTH-Wizard
+  "Home Assistant" gewählt, ist HA der alleinige Energiemanager und sendet den
+  zuletzt gesetzten Wert auch bei `0` weiter. Gesendet wird nur, nachdem HA
+  selbst einen Wert gesetzt hat.
+
+### Hinzugefügt
+
+- Schalter "Dauer-Heartbeat" (Geräteseite und Dashboard), um ihn auszuschalten,
+  wenn HA nur beobachtet oder ein anderer Regler steuert.
+
 ## [0.12.0] - 2026-11-29
 
 ### Geändert

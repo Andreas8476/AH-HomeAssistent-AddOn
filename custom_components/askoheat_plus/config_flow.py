@@ -29,6 +29,7 @@ from .api import AskoheatApiClient, AskoheatApiError, get_path
 from .const import (
     CONF_FEEDIN_SOURCE_ENTITY_ID,
     CONF_HEARTBEAT,
+    HEARTBEAT_DEFAULT,
     CONF_SETPOINT_SOURCE_ENTITY_ID,
     DEFAULT_PORT,
     DEFAULT_SCAN_INTERVAL,
@@ -199,7 +200,7 @@ class AskoheatOptionsFlow(OptionsFlow):
             {
                 vol.Optional(
                     CONF_HEARTBEAT,
-                    default=self.config_entry.options.get(CONF_HEARTBEAT, False),
+                    default=self.config_entry.options.get(CONF_HEARTBEAT, HEARTBEAT_DEFAULT),
                 ): BooleanSelector()
             }
         )

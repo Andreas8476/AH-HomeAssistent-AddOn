@@ -84,4 +84,9 @@ CONF_SETPOINT_SOURCE_ENTITY_ID = "setpoint_source_entity_id"
 # Energiemanager und muss dauerhaft senden, sonst schaltet das Gerät nach
 # COMMUNICATION_TIMEOUT_HEATER_OFF (70s) ab. Standard aus, da 0 auf den
 # gemeinsamen Registern Vorgaben anderer Regler überschreiben würde.
+# Ab v0.13.0 standardmäßig an: Ist am Gerät der PTH-Wizard "Home Assistant"
+# gewählt, ist HA der alleinige Energiemanager. Wer HA nur zum Beobachten
+# nutzt, schaltet ihn mit dem Schalter "Dauer-Heartbeat" (Dashboard) aus.
+# Gesendet wird ohnehin nur, nachdem HA selbst einen Wert gesetzt hat.
 CONF_HEARTBEAT = "heartbeat"
+HEARTBEAT_DEFAULT = True

@@ -556,6 +556,14 @@ project).
   (default off) also keeps sending the value `0`; details and risk (overwrites
   setpoints from other controllers) in [02_api-reference.md](02_api-reference.md).
 
+## 2026-11-29 — v0.13.0: permanent heartbeat on by default, switch
+
+- At Andreas' suggestion: with the "Home Assistant" wizard on the device, HA is
+  the sole energy manager, so the permanent heartbeat is now on by default.
+- New switch `heartbeat` (writes the config entry option, reloads the
+  integration), on the dashboard in "All values", to turn it off for pure
+  monitoring or another controller.
+
 ## Open points (TODO)
 
 - **Listing in the official HACS default store:** in preparation (Andreas

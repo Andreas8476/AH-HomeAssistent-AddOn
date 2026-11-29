@@ -165,7 +165,7 @@ den reinen Erhalt nötig. Für die automatische **Herkunft** des
 Einspeisewerts (z.B. aus einem Zähler/Wechselrichter) siehe
 [10_automatisierung.md](10_automatisierung.md).
 
-### Anzeige "connected" und Dauer-Heartbeat (seit v0.12.0)
+### Anzeige "connected" und Dauer-Heartbeat (seit v0.12.0, Standard an seit v0.13.0)
 
 Das Gerät zeigt `HTTP PUT JSON connected` nur, wenn in den letzten **22 s** ein
 JSON-Heizbefehl kam. Deshalb sendet der Keep-Alive jetzt alle **15 s** (vorher
@@ -178,13 +178,17 @@ und startet nach `COMMUNICATION_TIMEOUT_RESET` (Standard 140 s) neu.
 Der Wert `0` ist beim Einspeisewert gültig ("Netz ausgeglichen"), würde aber
 ohne Zusatz nicht weitergesendet.
 
-Dafür gibt es im Options-Flow (Integration → Konfigurieren) die Option
-**Dauer-Heartbeat** (Standard aus): Dann sendet jede Number-Entity den zuletzt
+Dafür gibt es die Option **Dauer-Heartbeat** (seit v0.13.0 **Standard an**,
+umschaltbar über den Schalter "Dauer-Heartbeat" im Dashboard bzw. der
+Geräteseite oder im Options-Flow, Integration → Konfigurieren): Dann sendet jede Number-Entity den zuletzt
 von HA gesetzten Wert **auch bei 0** alle 15 s weiter (`number.py`,
 `_keepalive_wanted`). Gesendet wird erst, nachdem HA selbst einen Wert gesetzt
 hat (z.B. durch die Verknüpfung mit dem Zähler, die beim Start synchronisiert).
-Achtung: `0` auf den gemeinsamen Registern überschreibt Vorgaben anderer Regler
-(Modbus); die Option nur aktivieren, wenn HA der alleinige Regler ist.
+Ist am Gerät der Wizard "Home Assistant" gewählt, ist HA der alleinige
+Energiemanager, daher der Standard "an". Wird HA nur zum Beobachten genutzt
+oder steuert ein anderer Regler (Modbus), den Schalter ausschalten: `0` auf den
+gemeinsamen Registern würde dessen Vorgaben überschreiben. Wer in HA nie einen
+Wert setzt, ist auch bei "an" nicht betroffen.
 
 Wertebereiche der Number-Entities: Ziel-Heizstufe `0`–`NUMBER_OF_STEPS`
 (dynamisch vom Gerät, Fallback 19), Leistungsvorgabe `0`–`MAX_POWER`

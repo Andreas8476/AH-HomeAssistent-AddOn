@@ -13,7 +13,13 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import AskoheatConfigEntry
 from .api import AskoheatApiError, extract_number, get_path, parse_active
-from .const import CMD_EMERGENCY_OFF, CMD_EMERGENCY_ON, PATH_EMERGENCY_MODE
+from .const import (
+    CMD_EMERGENCY_OFF,
+    CMD_EMERGENCY_ON,
+    CONF_HEARTBEAT,
+    HEARTBEAT_DEFAULT,
+    PATH_EMERGENCY_MODE,
+)
 from .entity import AskoheatEntity
 
 
@@ -182,6 +188,45 @@ class AskoheatWizardFlagSwitch(AskoheatEntity, SwitchEntity):
             ) from err
 
 
+class AskoheatHeartbeatSwitch(AskoheatEntity, SwitchEntity):
+    """Schalter "Dauer-Heartbeat": die Options-Flow-Option CONF_HEARTBEAT im Dashboard.
+
+    Ein: Die Number-Entities senden ihren zuletzt gesetzten Wert auch bei 0
+    alle NUMBER_KEEPALIVE_INTERVAL Sekunden weiter (HA als alleiniger
+    Energiemanager, Wizard "Home Assistant" am Gerät). Aus: nur Werte ungleich
+    0 werden weitergesendet (z.B. wenn HA nur zum Beobachten dient).
+    Speichern aktualisiert die Optionen des Config-Entry; der Update-Listener
+    (__init__.py) lädt die Integration daraufhin neu, wie bei den Select-
+    Entities für die Verknüpfung.
+    """
+
+    @property
+    def is_on(self) -> bool:
+        return bool(
+            self.coordinator.config_entry.options.get(CONF_HEARTBEAT, HEARTBEAT_DEFAULT)
+        )
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        self._set_option(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        self._set_option(False)
+
+    def _set_option(self, value: bool) -> None:
+        entry = self.coordinator.config_entry
+        self.hass.config_entries.async_update_entry(
+            entry, options={**entry.options, CONF_HEARTBEAT: value}
+        )
+
+
+HEARTBEAT_SWITCH_DESCRIPTION = SwitchEntityDescription(
+    key="heartbeat",
+    translation_key="heartbeat",
+    icon="mdi:heart-pulse",
+    entity_category=EntityCategory.CONFIG,
+)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: AskoheatConfigEntry,
@@ -196,5 +241,6 @@ async def async_setup_entry(
                 AskoheatWizardFlagSwitch(coordinator, description)
                 for description in WIZARD_FLAG_SWITCH_DESCRIPTIONS
             ),
+            AskoheatHeartbeatSwitch(coordinator, HEARTBEAT_SWITCH_DESCRIPTION),
         ]
     )

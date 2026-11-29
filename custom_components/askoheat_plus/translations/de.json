@@ -198,6 +198,9 @@
       "emergency_mode": {
         "name": "Notbetrieb"
       },
+      "heartbeat": {
+        "name": "Dauer-Heartbeat"
+      },
       "heat_pump_request_enabled": {
         "name": "Wärmepumpenanforderung/Notbetrieb Temperatur aktiv"
       },
@@ -280,7 +283,7 @@
           "heartbeat": "Dauer-Heartbeat (auch Wert 0 weitersenden)"
         },
         "data_description": {
-          "heartbeat": "Für den Betrieb mit Wizard \"Home Assistant\" am ASKOHEAT+: HA sendet den zuletzt gesetzten Wert alle 15 s auch bei 0 erneut, damit das Gerät dauerhaft \"connected\" zeigt und nicht abschaltet. Achtung: überschreibt Vorgaben anderer Regler (z.B. per Modbus), sobald HA einen Wert gesetzt hat."
+          "heartbeat": "Für den Betrieb mit Wizard \"Home Assistant\" am ASKOHEAT+: HA sendet den zuletzt gesetzten Wert alle 15 s auch bei 0 erneut, damit das Gerät dauerhaft \"connected\" zeigt und nicht abschaltet. Standard: an. Auch als Schalter im Dashboard. Ausschalten, wenn HA nur beobachtet oder ein anderer Regler (z.B. per Modbus) steuert, da 0 dessen Vorgaben überschreibt."
         }
       }
     }

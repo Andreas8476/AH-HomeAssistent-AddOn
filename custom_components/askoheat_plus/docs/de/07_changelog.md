@@ -559,6 +559,14 @@ kurz auf dieses Projekt).
   (Standard aus) sendet auch den Wert `0` weiter, Details und Risiko
   (überschreibt Vorgaben anderer Regler) in [02_api-referenz.md](02_api-referenz.md).
 
+## 2026-11-29 — v0.13.0: Dauer-Heartbeat standardmäßig an, Schalter
+
+- Auf Andreas' Hinweis: Mit Wizard "Home Assistant" am Gerät ist HA der
+  alleinige Energiemanager, daher Dauer-Heartbeat standardmäßig an.
+- Neuer Schalter `heartbeat` (schreibt die Option des Config-Entry, lädt die
+  Integration neu), im Dashboard in "Alle Werte", zum Ausschalten bei reinem
+  Monitoring oder anderem Regler.
+
 ## Offene Punkte (ToDo)
 
 - **Aufnahme in den offiziellen HACS-Standard-Store:** in Vorbereitung
