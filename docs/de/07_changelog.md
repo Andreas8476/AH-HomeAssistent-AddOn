@@ -67,7 +67,7 @@ kurz auf dieses Projekt).
   gesendet, solange er `≠ 0` ist; stoppt bei `0` oder Entity-Entfernung.
   `native_value` zeigt bevorzugt den intern gehaltenen Wert (sofortiges
   UI-Feedback). Details: [02_api-referenz.md](02_api-referenz.md).
-- Neue Automation-Blueprint [`blueprints/askoheat_plus_feedin_from_meter.yaml`](../../../../blueprints/askoheat_plus_feedin_from_meter.yaml)
+- Neue Automation-Blueprint [`blueprints/askoheat_plus_feedin_from_meter.yaml`](../../blueprints/askoheat_plus_feedin_from_meter.yaml)
   verknüpft einen beliebigen Zähler-/Wechselrichter-Leistungssensor mit dem
   Einspeisewert (`number.load_feedin`) — Import-Anleitung in neuer
   [10_automatisierung.md](10_automatisierung.md). Bewusst als Blueprint statt
@@ -586,6 +586,17 @@ kurz auf dieses Projekt).
 - `dashboard/preview.py` (Chromium + Playwright) für Screenshots; Chromium und
   Node.js sind auf dem Host installiert. Die visuelle Prüfung gegen das echte
   Dashboard braucht ein vom Nutzer angelegtes langlebiges Zugangstoken.
+
+## 2026-11-29 — v0.15.1: Doku und Bilder aus dem Integrationsordner
+
+- **HACS-Antrag angenommen:** hacs/default#12952 wurde von frenck geprüft und
+  gemergt. Anmerkung (nicht blockierend): `docs/` und `product_pics/` liegen im
+  Integrationsordner und werden bei jeder Installation mitkopiert (rund 2 MB).
+- Umgesetzt: beides verschoben nach `docs/` im Repo-Root (`docs/de`,
+  `docs/en`, `docs/product_pics`); `brand/` bleibt im Integrationsordner (von
+  Home Assistant dort erwartet). Alle relativen Links (README, Doku,
+  Issue-Vorlagen) angepasst und per Skript auf Erreichbarkeit geprüft.
+  Frühere Einträge dieses Changelogs nennen weiterhin die alten Pfade.
 
 ## Offene Punkte (ToDo)
 

@@ -42,7 +42,7 @@ Assistenten (z.B. Claude Code) übergeben.
 > als Unterordner, README/LICENSE/hacs.json auf Repo-Root-Ebene) und hänge es per
 > **Symlink** nach `<config>/custom_components/askoheat_plus` ein, damit Home
 > Assistant es sofort lädt, ohne Code zu duplizieren. Die Doku liegt direkt im
-> Integrationsordner (`custom_components/askoheat_plus/docs/de/`, mit einer
+> Integrationsordner (`docs/de/`, mit einer
 > vollständigen englischen Übersetzung parallel unter `docs/en/` — Deutsch ist
 > die primäre, maßgebliche Version). **Code-Kommentare und Docstrings im
 > gesamten Python-Code sind durchgehend auf Deutsch zu schreiben**, unabhängig

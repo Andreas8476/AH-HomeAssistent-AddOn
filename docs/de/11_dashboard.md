@@ -121,7 +121,7 @@ Bereichs-Präfix, je nachdem ob dem Gerät beim Erstellen der Entities schon
 ein Home-Assistant-Bereich zugewiesen war) — von Hand pflegen ist also
 sowohl mühsam als auch fehleranfällig.
 
-**Die Lösung:** [`dashboard/generate_dashboard.py`](../../../../dashboard/generate_dashboard.py) —
+**Die Lösung:** [`dashboard/generate_dashboard.py`](../../dashboard/generate_dashboard.py) —
 ein Skript, das `askoheat_plus_dashboard.yaml` **komplett neu erzeugt**,
 indem es direkt in Home Assistants eigener Registry
 (`.storage/core.config_entries` + `.storage/core.entity_registry`) nachschaut,

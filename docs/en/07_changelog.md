@@ -69,7 +69,7 @@ project).
   it is `≠ 0`; stops at `0` or when the entity is removed. `native_value`
   prefers the internally held value (instant UI feedback). Details:
   [02_api-reference.md](02_api-reference.md).
-- New automation blueprint [`blueprints/askoheat_plus_feedin_from_meter.yaml`](../../../../blueprints/askoheat_plus_feedin_from_meter.yaml)
+- New automation blueprint [`blueprints/askoheat_plus_feedin_from_meter.yaml`](../../blueprints/askoheat_plus_feedin_from_meter.yaml)
   links any meter/inverter power sensor to the feed-in value
   (`number.load_feedin`) — import instructions in the new
   [10_automation.md](10_automation.md). Deliberately a blueprint instead of
@@ -583,6 +583,17 @@ project).
 - `dashboard/preview.py` (Chromium + Playwright) for screenshots; Chromium and
   Node.js are installed on the host. Visual checking against the real
   dashboard needs a long-lived access token created by the user.
+
+## 2026-11-29 — v0.15.1: docs and images out of the integration folder
+
+- **HACS submission accepted:** hacs/default#12952 was reviewed and merged by
+  frenck. Remark (non-blocking): `docs/` and `product_pics/` sit in the
+  integration folder and are copied on every installation (about 2 MB).
+- Done: both moved to `docs/` in the repo root (`docs/de`, `docs/en`,
+  `docs/product_pics`); `brand/` stays in the integration folder (expected
+  there by Home Assistant). All relative links (README, docs, issue templates)
+  adjusted and checked by script. Earlier entries of this changelog still name
+  the old paths.
 
 ## Open points (TODO)
 

@@ -66,7 +66,7 @@ der letzte Schreibvorgang).
 
 ## Blueprint importieren
 
-Datei im Repo: [`blueprints/askoheat_plus_feedin_from_meter.yaml`](../../../../blueprints/askoheat_plus_feedin_from_meter.yaml).
+Datei im Repo: [`blueprints/askoheat_plus_feedin_from_meter.yaml`](../../blueprints/askoheat_plus_feedin_from_meter.yaml).
 
 1. In Home Assistant: **Einstellungen → Automatisierungen & Szenen →
    Blueprints → Blueprint importieren**.

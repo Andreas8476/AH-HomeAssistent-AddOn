@@ -33,7 +33,7 @@ flowchart LR
 
 1. Auf den Eintrag **"ASKOHEAT+ update"** klicken.
 2. Optional **"Versionshinweise"** lesen (was sich geändert hat, siehe auch
-   [CHANGELOG.md](../../../../CHANGELOG.md)).
+   [CHANGELOG.md](../../CHANGELOG.md)).
 3. **Installieren** klicken.
 4. Home Assistant **neu starten**, wenn danach gefragt wird
    (**Einstellungen → System → ⏻ oben rechts → Home Assistant neu starten**).
@@ -98,7 +98,7 @@ Geräte-Weboberfläche bzw. vom Hersteller aktualisiert, nicht über HACS.
 
 1. Version in `custom_components/askoheat_plus/manifest.json` hochzählen
    (Semantic Versioning, z.B. `0.8.0` → `0.9.0`).
-2. [CHANGELOG.md](../../../../CHANGELOG.md) ergänzen
+2. [CHANGELOG.md](../../CHANGELOG.md) ergänzen
    (`[Unreleased]` → neue Versionsnummer + Datum).
 3. Commit, Tag `vX.Y.Z` setzen, **beides auf GitLab und GitHub pushen**
    (`git push origin main --tags` und `git push github main --tags`).

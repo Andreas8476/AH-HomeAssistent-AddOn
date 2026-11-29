@@ -9,7 +9,7 @@ body:
 
         Thanks for reporting! Please fill in the fields as precisely as possible. German or English is fine.
 
-        Vorher bitte kurz prüfen / Please check first: [Dokumentation / documentation](https://github.com/Andreas8476/AH-HomeAssistent-AddOn/tree/main/custom_components/askoheat_plus/docs) und die [offenen Issues / open issues](https://github.com/Andreas8476/AH-HomeAssistent-AddOn/issues).
+        Vorher bitte kurz prüfen / Please check first: [Dokumentation / documentation](https://github.com/Andreas8476/AH-HomeAssistent-AddOn/tree/main/docs) und die [offenen Issues / open issues](https://github.com/Andreas8476/AH-HomeAssistent-AddOn/issues).
   - type: textarea
     id: problem
     attributes:

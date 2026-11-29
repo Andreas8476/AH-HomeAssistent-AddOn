@@ -64,7 +64,7 @@ entity, the last write simply wins).
 
 ## Importing the blueprint
 
-File in the repo: [`blueprints/askoheat_plus_feedin_from_meter.yaml`](../../../../blueprints/askoheat_plus_feedin_from_meter.yaml).
+File in the repo: [`blueprints/askoheat_plus_feedin_from_meter.yaml`](../../blueprints/askoheat_plus_feedin_from_meter.yaml).
 
 1. In Home Assistant: **Settings → Automations & Scenes → Blueprints →
    Import Blueprint**.

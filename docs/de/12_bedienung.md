@@ -9,7 +9,7 @@ Verknüpfung.
 
 ## Dashboard
 
-![Dashboard](../../product_pics/HA_AH_Ausschnitt_Dashboard.png)
+![Dashboard](../product_pics/HA_AH_Ausschnitt_Dashboard.png)
 
 Die automatisch generierte Dashboard-Ansicht (siehe
 [11_dashboard.md](11_dashboard.md)) — eine Ansicht pro Gerät, erreichbar
@@ -20,7 +20,7 @@ Verlaufs-Grafen (Temperatur, Heizleistung).
 
 ## Geräteseite (Steuerung & Sensoren)
 
-![Geräteseite](../../product_pics/HA_AH_Ausschnitt_Einstellungen.png)
+![Geräteseite](../product_pics/HA_AH_Ausschnitt_Einstellungen.png)
 
 Die von Home Assistant automatisch erzeugte Geräteseite — erreichbar über
 **Einstellungen → Geräte & Dienste → ASKOHEAT+** und dann Klick auf den
@@ -41,7 +41,7 @@ eigenes UI dieser Integration — reine Home-Assistant-Standardansicht.
 
 ## Neu konfigurieren (Host/Port/Abfrageintervall ändern)
 
-![Neu konfigurieren](../../product_pics/HA_AH_Neu-Konfiguration.png)
+![Neu konfigurieren](../product_pics/HA_AH_Neu-Konfiguration.png)
 
 Über **Einstellungen → Geräte & Dienste → ASKOHEAT+** → beim betreffenden
 Gerät auf das **⋮**-Menü → **Neu konfigurieren**. Hier lassen sich Host/
@@ -51,7 +51,7 @@ das Gerät neu einzurichten (siehe auch
 
 ## Verknüpfungen (Einspeisewert/Leistungsvorgabe automatisch befüllen)
 
-![Verknüpfungen](../../product_pics/HA_AH_Verbindungen.png)
+![Verknüpfungen](../product_pics/HA_AH_Verbindungen.png)
 
 Über **Einstellungen → Geräte & Dienste → ASKOHEAT+** → beim betreffenden
 Gerät auf das **⚙**-Symbol ("Konfigurieren"). Hier lässt sich Einspeisewert

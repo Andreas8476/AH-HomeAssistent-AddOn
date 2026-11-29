@@ -149,7 +149,7 @@ Each ASKOHEAT+ is set up as its own integration instance — simply go
 through **Settings → Devices & Services → Add Integration → "ASKOHEAT+"**
 again (step 5) with the address of the second device. Afterward, for a
 dedicated dashboard view per device, run:
-[`dashboard/generate_dashboard.py`](../../../../dashboard/generate_dashboard.py),
+[`dashboard/generate_dashboard.py`](../../dashboard/generate_dashboard.py),
 see [11_dashboard.md](11_dashboard.md).
 
 ### Removing a device

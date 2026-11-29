@@ -33,7 +33,7 @@ flowchart LR
 
 1. Click the **"ASKOHEAT+ update"** entry.
 2. Optionally read the **release notes** (what changed, see also
-   [CHANGELOG.md](../../../../CHANGELOG.md)).
+   [CHANGELOG.md](../../CHANGELOG.md)).
 3. Click **Install**.
 4. **Restart** Home Assistant when asked
    (**Settings → System → ⏻ top right → Restart Home Assistant**). The new
@@ -97,7 +97,7 @@ web UI or by the manufacturer, not via HACS.
 
 1. Bump the version in `custom_components/askoheat_plus/manifest.json`
    (semantic versioning, e.g. `0.8.0` → `0.9.0`).
-2. Update [CHANGELOG.md](../../../../CHANGELOG.md)
+2. Update [CHANGELOG.md](../../CHANGELOG.md)
    (`[Unreleased]` → new version number + date).
 3. Commit, set tag `vX.Y.Z`, **push both to GitLab and GitHub**
    (`git push origin main --tags` and `git push github main --tags`).

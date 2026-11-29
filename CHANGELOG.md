@@ -7,10 +7,22 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/) (die
 Versionsnummer steht auch in `custom_components/askoheat_plus/manifest.json`).
 
 Ausführlichere, erzählende Projekt-Historie (inkl. Begründungen/Entscheidungen):
-[`custom_components/askoheat_plus/docs/de/07_changelog.md`](custom_components/askoheat_plus/docs/de/07_changelog.md)
-(Englisch: [`docs/en/07_changelog.md`](custom_components/askoheat_plus/docs/en/07_changelog.md)).
+[`custom_components/askoheat_plus/docs/de/07_changelog.md`](docs/de/07_changelog.md)
+(Englisch: [`docs/en/07_changelog.md`](docs/en/07_changelog.md)).
 
 ## [Unreleased]
+
+## [0.15.1] - 2026-11-29
+
+### Geändert
+
+- `docs/` und `product_pics/` liegen jetzt im Repo-Root (`docs/`,
+  `docs/product_pics/`) statt in `custom_components/askoheat_plus/`. HACS
+  kopiert damit nur noch den eigentlichen Integrationscode in den
+  Config-Ordner (rund 2,2 MB weniger pro Installation). Anregung der
+  HACS-Prüfung (hacs/default#12952). README, Doku, Issue-Vorlagen und
+  Dashboard-Generator verweisen auf die neuen Pfade; ältere Einträge in
+  diesem Changelog nennen noch die alten.
 
 ## [0.15.0] - 2026-11-29
 
@@ -304,7 +316,7 @@ Ausführlichere, erzählende Projekt-Historie (inkl. Begründungen/Entscheidunge
   (`heater%20step`, `load%20setpoint`, `load%20feedin`), Wertebereiche
   dynamisch vom Gerät (Anzahl Heizstufen/max. Leistung) bzw. int16-Bereich für
   den Einspeisewert.
-- Referenzdoku [`09_modbus-status-flags.md`](custom_components/askoheat_plus/docs/de/09_modbus-status-flags.md):
+- Referenzdoku [`09_modbus-status-flags.md`](docs/de/09_modbus-status-flags.md):
   Bit-für-Bit-Bedeutung der Modbus-Status-/Fehler-Register, aus der
   offiziellen Registerdoku des Herstellers.
 

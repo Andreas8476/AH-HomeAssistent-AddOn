@@ -48,7 +48,7 @@ flowchart LR
 
 ## Aktueller Stand
 
-Aktuelle Version: **0.10.1** (siehe [CHANGELOG.md](../../../../CHANGELOG.md)).
+Aktuelle Version: **0.15.1** (siehe [CHANGELOG.md](../../CHANGELOG.md)).
 
 - [x] Lesen: Sensor-/Binary-Sensor-Entities, Config Flow über die UI, Polling
       von `gethome.json`, Sekundär-Endpunkte beim Start und per Button.
@@ -81,5 +81,5 @@ Englische Übersetzung parallel unter [docs/en/](../en/).
 > [!NOTE]
 > Andreas Stegemann, in Zusammenarbeit mit Claude (Anthropic, Sonnet 5) als
 > Coding-Assistent entwickelt. Privates Projekt, keine offizielle Software der
-> ASKOMA AG — Details siehe [README.md](../../../../README.md#autor).
+> ASKOMA AG — Details siehe [README.md](../../README.md#autor).
 > 

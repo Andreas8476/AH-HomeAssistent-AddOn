@@ -53,10 +53,10 @@ flowchart LR
       time.py  select.py  button.py
       translations/{de,en}.json
       brand/                                        # ASKOMA logo (icon/logo, HA 2026.3+ convention)
-      product_pics/                                 # product/screenshot images for README/docs
-      docs/
-        de/                                         # <- this documentation (authoritative)
-        en/                                         # English translation
+  docs/                                             # documentation, not part of the HACS install
+    de/                                             # <- this documentation (authoritative)
+    en/                                             # English translation
+    product_pics/                                   # product/screenshot images for README/docs
   dashboard/
     generate_dashboard.py                           # generates the dashboard per device
     askoheat_plus_dashboard.yaml                    # generated, YAML-mode Lovelace dashboard

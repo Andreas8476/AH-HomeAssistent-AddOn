@@ -121,7 +121,7 @@ with/without an area prefix, depending on whether the device already had a
 Home Assistant area assigned when its entities were created) — so
 maintaining this by hand would be both tedious and error-prone.
 
-**The solution:** [`dashboard/generate_dashboard.py`](../../../../dashboard/generate_dashboard.py) —
+**The solution:** [`dashboard/generate_dashboard.py`](../../dashboard/generate_dashboard.py) —
 a script that **completely regenerates** `askoheat_plus_dashboard.yaml` by
 looking directly at Home Assistant's own registry
 (`.storage/core.config_entries` + `.storage/core.entity_registry`) to see

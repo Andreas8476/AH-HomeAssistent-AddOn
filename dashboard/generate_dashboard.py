@@ -394,7 +394,7 @@ def main() -> None:
 #
 # Positionen (top/left in %) sind ein Startpunkt, keine Präzisionsmessung -
 # per Drag & Drop im Lovelace-UI-Editor anpassbar.
-# Details: custom_components/askoheat_plus/docs/de/11_dashboard.md
+# Details: docs/de/11_dashboard.md
 #
 # Hinweis: bewusst OHNE YAML-Anker/Merge-Keys (&/*/<<) geschrieben - Home
 # Assistants eigener YAML-Loader (annotatedyaml) protokolliert bei

@@ -8,7 +8,7 @@ built-in feed-in/load-setpoint linking.
 
 ## Dashboard
 
-![Dashboard](../../product_pics/HA_AH_Ausschnitt_Dashboard.png)
+![Dashboard](../product_pics/HA_AH_Ausschnitt_Dashboard.png)
 
 The automatically generated dashboard view (see
 [11_dashboard.md](11_dashboard.md)) — one view per device, reached via the
@@ -19,7 +19,7 @@ load).
 
 ## Device page (controls & sensors)
 
-![Device page](../../product_pics/HA_AH_Ausschnitt_Einstellungen.png)
+![Device page](../product_pics/HA_AH_Ausschnitt_Einstellungen.png)
 
 The device page Home Assistant generates automatically — reached via
 **Settings → Devices & services → ASKOHEAT+**, then click the device name
@@ -40,7 +40,7 @@ this integration — plain stock Home Assistant behavior.
 
 ## Reconfigure (change host/port/polling interval)
 
-![Reconfigure](../../product_pics/HA_AH_Neu-Konfiguration.png)
+![Reconfigure](../product_pics/HA_AH_Neu-Konfiguration.png)
 
 Via **Settings → Devices & services → ASKOHEAT+** → the **⋮** menu on the
 relevant device → **Reconfigure**. Host/IP address, port and polling
@@ -49,7 +49,7 @@ also [04_installation.md](04_installation.md)).
 
 ## Links (auto-fill feed-in value/load setpoint)
 
-![Links](../../product_pics/HA_AH_Verbindungen.png)
+![Links](../product_pics/HA_AH_Verbindungen.png)
 
 Via **Settings → Devices & services → ASKOHEAT+** → the **⚙** icon
 ("Configure") on the relevant device. Here the feed-in value and/or load

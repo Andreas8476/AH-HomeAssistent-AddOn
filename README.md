@@ -1,6 +1,6 @@
 # ASKOHEAT+ für Home Assistant
 
-<img src="custom_components/askoheat_plus/product_pics/RC_Einschrauber.png" alt="ASKOHEAT-RC+ Einschraubheizkörper" width="360">
+<img src="docs/product_pics/RC_Einschrauber.png" alt="ASKOHEAT-RC+ Einschraubheizkörper" width="360">
 
 [![Release](https://img.shields.io/github/v/release/Andreas8476/AH-HomeAssistent-AddOn)](https://github.com/Andreas8476/AH-HomeAssistent-AddOn/releases)
 [![HACS](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
@@ -33,9 +33,9 @@ Home Assistant bedienen.
 - **Einstellungen neu laden** per Knopfdruck, wenn etwas direkt in der
   Geräte-Weboberfläche geändert wurde.
 
-<img src="custom_components/askoheat_plus/product_pics/HA_AH_Ausschnitt_Dashboard.png" alt="Dashboard mit Heizstab-Bildern, Live-Werten und Verlaufsgrafen">
+<img src="docs/product_pics/HA_AH_Ausschnitt_Dashboard.png" alt="Dashboard mit Heizstab-Bildern, Live-Werten und Verlaufsgrafen">
 
-<img src="custom_components/askoheat_plus/product_pics/HA_AH_Ausschnitt_Einstellungen.png" alt="Geräteseite mit Steuerung, Konfiguration und Diagnose">
+<img src="docs/product_pics/HA_AH_Ausschnitt_Einstellungen.png" alt="Geräteseite mit Steuerung, Konfiguration und Diagnose">
 
 ## So funktioniert es
 
@@ -50,7 +50,7 @@ flowchart LR
 
 > [!NOTE]
 > Die Integration spricht per **HTTP** direkt mit dem Heizstab, nicht über Modbus und nicht über eine Cloud.
-> Details und das ausführliche Diagramm: [`03_architektur.md`](custom_components/askoheat_plus/docs/de/03_architektur.md).
+> Details und das ausführliche Diagramm: [`03_architektur.md`](docs/de/03_architektur.md).
 
 ## Schnellstart (HACS)
 
@@ -68,9 +68,9 @@ flowchart LR
 
 > [!TIP]
 > Ohne HACS, HACS selbst installieren oder die Entwicklungs-Variante: siehe
-> [Installation](custom_components/askoheat_plus/docs/de/04_installation.md).
+> [Installation](docs/de/04_installation.md).
 > Neue Version verfügbar? HACS zeigt das Update unter **Einstellungen** an,
-> siehe [Aktualisieren](custom_components/askoheat_plus/docs/de/13_aktualisieren.md).
+> siehe [Aktualisieren](docs/de/13_aktualisieren.md).
 
 ## Getestet mit
 
@@ -83,20 +83,20 @@ Rückmeldungen mit anderen Modellen sind willkommen, gern als
 ## Dokumentation
 
 Vollständige, durchnummerierte Doku auf Deutsch (maßgeblich) unter
-[`docs/de/`](custom_components/askoheat_plus/docs/de/), englische Übersetzung
-unter [`docs/en/`](custom_components/askoheat_plus/docs/en/).
+[`docs/de/`](docs/de/), englische Übersetzung
+unter [`docs/en/`](docs/en/).
 
 | Thema | Dokument |
 |---|---|
-| Überblick | [`01_ueberblick.md`](custom_components/askoheat_plus/docs/de/01_ueberblick.md) |
-| Installation | [`04_installation.md`](custom_components/askoheat_plus/docs/de/04_installation.md) |
-| Aktualisieren | [`13_aktualisieren.md`](custom_components/askoheat_plus/docs/de/13_aktualisieren.md) |
-| Bedienung mit Screenshots | [`12_bedienung.md`](custom_components/askoheat_plus/docs/de/12_bedienung.md) |
-| Alle Entities | [`05_entities.md`](custom_components/askoheat_plus/docs/de/05_entities.md) |
-| Dashboard | [`11_dashboard.md`](custom_components/askoheat_plus/docs/de/11_dashboard.md) |
-| Einspeisewert mit Zähler verknüpfen | [`10_automatisierung.md`](custom_components/askoheat_plus/docs/de/10_automatisierung.md) |
-| Schnittstelle des Geräts (API) | [`02_api-referenz.md`](custom_components/askoheat_plus/docs/de/02_api-referenz.md) |
-| Community & Verbreitung | [`14_community.md`](custom_components/askoheat_plus/docs/de/14_community.md) |
+| Überblick | [`01_ueberblick.md`](docs/de/01_ueberblick.md) |
+| Installation | [`04_installation.md`](docs/de/04_installation.md) |
+| Aktualisieren | [`13_aktualisieren.md`](docs/de/13_aktualisieren.md) |
+| Bedienung mit Screenshots | [`12_bedienung.md`](docs/de/12_bedienung.md) |
+| Alle Entities | [`05_entities.md`](docs/de/05_entities.md) |
+| Dashboard | [`11_dashboard.md`](docs/de/11_dashboard.md) |
+| Einspeisewert mit Zähler verknüpfen | [`10_automatisierung.md`](docs/de/10_automatisierung.md) |
+| Schnittstelle des Geräts (API) | [`02_api-referenz.md`](docs/de/02_api-referenz.md) |
+| Community & Verbreitung | [`14_community.md`](docs/de/14_community.md) |
 
 Änderungen je Version: [CHANGELOG.md](CHANGELOG.md).
 
@@ -128,8 +128,8 @@ to the device **locally, no cloud needed**.
 Devices & services → Add integration → ASKOHEAT+ → enter the device IP.
 
 Documentation in English:
-[`docs/en/`](custom_components/askoheat_plus/docs/en/) (start with
-[`01_overview.md`](custom_components/askoheat_plus/docs/en/01_overview.md)).
+[`docs/en/`](docs/en/) (start with
+[`01_overview.md`](docs/en/01_overview.md)).
 Bugs and wishes: [GitHub issues](https://github.com/Andreas8476/AH-HomeAssistent-AddOn/issues).
 
 ## Repositories

@@ -43,7 +43,7 @@ assistant (e.g. Claude Code).
 > via a **symlink** at `<config>/custom_components/askoheat_plus`, so Home
 > Assistant loads it immediately without duplicating code. The docs live
 > directly in the integration folder
-> (`custom_components/askoheat_plus/docs/de/`, with a complete English
+> (`docs/de/`, with a complete English
 > translation in parallel under `docs/en/` — German is the primary,
 > authoritative version). **Code comments and docstrings throughout the
 > Python code must be written in German**, regardless of the documentation
