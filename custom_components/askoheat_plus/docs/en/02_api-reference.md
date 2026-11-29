@@ -107,6 +107,32 @@ in the path:
 Implemented in `api.py` (`AskoheatApiClient.async_send_command`) and
 `number.py` (`AskoheatNumber.async_set_native_value`).
 
+### Preferred path since v0.11.0: HTTP PUT with JSON
+
+The three values are preferably written with `PUT http://<IP>/set` and
+`Content-Type: application/json` (`AskoheatApiClient.async_set_input` →
+`async_put_json`). Reason: the device counts a JSON heating command as a
+connection (`MODBUS.TCP_CONNECTION` = `HTTP PUT JSON connected`), whereas a
+text command via GET only shows as `BROWSER CMD not connected`.
+
+| Number entity | JSON field | GET fallback |
+|---|---|---|
+| Target heater step | `SET_HEATER_STEP` | `heater%20step?value=x` |
+| Load setpoint | `LOAD_SETPOINT` | `load%20setpoint?value=nnn` |
+| Feed-in value | `LOAD_FEEDIN` | `load%20feedin?value=nnn` |
+
+- Body e.g. `{"SET_HEATER_STEP": "5", "VERBOSE": "off"}`, values as text.
+  `VERBOSE: off` shortens the reply to `OK` (older firmware, e.g. ANE, ignores
+  it and returns `getcmd.json`; both are HTTP 200 and discarded).
+- **Fallback:** if the device answers `PUT /set` with 404 or 405 (firmware
+  without `/set`), the client switches to the GET commands for the session
+  (`put_supported` = `False`). Other errors (e.g. 503 "UPDATE IN PROGRESS")
+  do **not** trigger the fallback but show an error in the UI.
+- The keep-alive (45 s) is unchanged; PUT values expire as well.
+- Verified live on 2026-11-29 against 5.3.ek and ANE.acn: both answer 200 and
+  afterwards show `HTTP PUT JSON connected`. Emergency mode (`on`/`off`) has no
+  PUT equivalent and stays GET.
+
 There are also **parameter-less** commands that correspond exactly to the
 physical button on the device — no `?value=`, no 60s revert (the device
 keeps the state until the next press, like a real button):

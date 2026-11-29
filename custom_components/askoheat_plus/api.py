@@ -1,7 +1,8 @@
 """Schlanker REST-Client für die lokale JSON-API des ASKOHEAT+.
 
 Das Gerät stellt eine Reihe unauthentifizierter ``GET``-Endpunkte unter
-``http://<host>/<endpoint>`` bereit, die JSON liefern. Die vollständige
+``http://<host>/<endpoint>`` bereit, die JSON liefern; Vorgabewerte werden
+per ``PUT`` mit JSON auf ``/set`` geschrieben. Die vollständige
 Endpunkt-Referenz, gegen die diese Integration gebaut wurde, steht in
 ``docs/de/02_api-referenz.md``.
 """
@@ -28,6 +29,17 @@ class AskoheatApiError(Exception):
     """Wird ausgelöst, wenn das ASKOHEAT+-Gerät nicht erreichbar ist oder unerwartet antwortet."""
 
 
+class AskoheatPutUnsupported(AskoheatApiError):
+    """Das Gerät kennt PUT /set nicht (ältere Firmware)."""
+
+
+def _format_value(value: float | int) -> str:
+    """Wert als Text für JSON-Felder formatieren (ganze Zahlen ohne Nachkommastelle)."""
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    return str(value)
+
+
 class AskoheatApiClient:
     """Minimaler asynchroner Client für die lokale REST-API des ASKOHEAT+."""
 
@@ -40,6 +52,9 @@ class AskoheatApiClient:
         self._session = session
         self._host = host
         self._port = port
+        # None = noch unbekannt; False, sobald das Gerät PUT /set mit 404/405
+        # ablehnt (ältere Firmware) -> dann dauerhaft auf GET-Befehle ausweichen.
+        self._put_supported: bool | None = None
 
     @property
     def base_url(self) -> str:
@@ -99,6 +114,66 @@ class AskoheatApiClient:
     async def async_get_registration(self) -> dict[str, Any]:
         """getreg.json abrufen — Installationsmetadaten, einmalig beim Start."""
         return await self.async_get_endpoint("getreg.json")
+
+    @property
+    def put_supported(self) -> bool | None:
+        """Ob das Gerät PUT /set versteht (None = noch nicht ausprobiert)."""
+        return self._put_supported
+
+    async def async_set_input(
+        self, field: str, command: str, value: float | int
+    ) -> None:
+        """Einen Vorgabewert setzen: bevorzugt per HTTP PUT JSON, sonst per GET.
+
+        PUT mit JSON (``{"SET_HEATER_STEP": "5"}`` auf /set) wird vom Gerät als
+        ``HTTP PUT JSON connected`` gezählt (TCP_CONNECTION), Textbefehle per
+        GET nur als ``BROWSER CMD`` ohne "connected". Ältere Firmware ohne
+        /set antwortet mit 404/405; dann wird einmalig auf den GET-Befehl
+        ``command`` zurückgefallen und das für die Sitzung gemerkt.
+        """
+        if self._put_supported is not False:
+            try:
+                await self.async_put_json({field: _format_value(value)})
+            except AskoheatPutUnsupported:
+                _LOGGER.info(
+                    "%s does not support PUT /set, falling back to GET commands",
+                    self._host,
+                )
+                self._put_supported = False
+            else:
+                self._put_supported = True
+                return
+        await self.async_send_command(command, value)
+
+    async def async_put_json(self, fields: dict[str, str]) -> None:
+        """JSON-Felder per HTTP PUT auf /set setzen (``VERBOSE: off`` -> Antwort nur "OK").
+
+        Löst AskoheatPutUnsupported aus, wenn das Gerät /set nicht kennt
+        (404/405), sonst AskoheatApiError. Ein Wiederholungsversuch bei
+        "Server disconnected" ist unbedenklich, da absolute Werte gesetzt werden.
+        """
+        url = f"{self.base_url}/set"
+        body = {**fields, "VERBOSE": "off"}
+        try:
+            try:
+                await self._async_put(url, body)
+            except aiohttp.ServerDisconnectedError:
+                _LOGGER.debug("Server disconnected on %s, retrying once", url)
+                await self._async_put(url, body)
+        except aiohttp.ClientResponseError as err:
+            if err.status in (404, 405):
+                raise AskoheatPutUnsupported(f"{url} -> HTTP {err.status}") from err
+            raise AskoheatApiError(f"Error writing to {url}: {err}") from err
+        except TimeoutError as err:
+            raise AskoheatApiError(f"Timeout writing to {url}") from err
+        except (aiohttp.ClientError, RuntimeError) as err:
+            raise AskoheatApiError(f"Error writing to {url}: {err}") from err
+
+    async def _async_put(self, url: str, body: dict[str, str]) -> None:
+        """PUT mit JSON-Body senden; die Antwort (OK oder getcmd.json) wird verworfen."""
+        async with self._session.put(url, json=body) as response:
+            response.raise_for_status()
+            await response.read()
 
     async def async_send_command(self, command: str, value: float | int) -> None:
         """Einen Schreib-Request ("Inline Command") senden, z.B. command="heater%20step".

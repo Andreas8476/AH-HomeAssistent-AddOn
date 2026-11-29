@@ -49,6 +49,8 @@ views:
                     name: ↳ Einspeisewert Quelle
                   - entity: switch.arbeitszimmer_ahf280_ti_plus_15_8_notbetrieb
                     name: Notbetrieb
+                  - entity: sensor.arbeitszimmer_ahf280_ti_plus_15_8_steuerverbindung
+                    name: Steuerverbindung
               - type: entities
                 title: Temperatur-Funktionen
                 show_header_toggle: false
@@ -295,6 +297,8 @@ views:
                     name: ↳ Einspeisewert Quelle
                   - entity: switch.sonnenbooster_52_kw_notbetrieb
                     name: Notbetrieb
+                  - entity: sensor.heizungsraum_sonnenbooster_52_kw_steuerverbindung
+                    name: Steuerverbindung
               - type: entities
                 title: Temperatur-Funktionen
                 show_header_toggle: false

@@ -30,6 +30,8 @@ regularly, all others at startup and via the "Reload settings" button (see
 | `number_of_heater` | Number of heaters | home | `ASKOHEAT_PLUS_INFO.NUMBER_OF_HEATER` | number, diagnostic | no |
 | `number_of_steps` | Number of heater steps | home | `ASKOHEAT_PLUS_INFO.NUMBER_OF_STEPS` | number, diagnostic | no |
 | `temperature_precise` | Temperature (precise) | temperature_calibration | `TEMPERATURE_0.VALUE` | °C, 2 decimal places, diagnostic | yes |
+| `control_connection` | Control connection | home | `MODBUS.TCP_CONNECTION` | text, diagnostic (e.g. `HTTP PUT JSON connected`) | yes |
+| `control_connection_info` | Control connection (details) | home | `MODBUS.TCP_CONNECTION_INFO` | text, diagnostic | no |
 | `tcp_connection` | Modbus TCP connection | wizard_status | `MODBUS_INFO.TCP_CONNECTION` | text, diagnostic | no |
 | `rtu_connection` | Modbus RTU connection | wizard_status | `MODBUS_INFO.RTU_CONNECTION` | text, diagnostic | no |
 | `pv_peak` | PV peak power | registration | `EXTRA.PV_PEAK` | number, diagnostic | no |
@@ -64,8 +66,9 @@ setting was instead changed directly via the device's own web UI
 ## Number entities (`number.py`, phase 2 — writable)
 
 Show the current setpoint (`SET_INPUTS.*` from `gethome.json`) **and** set
-it on change via the inline-command endpoints documented in
-[02_api-reference.md](02_api-reference.md). **Built-in keep-alive:** as long
+it on change via HTTP PUT with JSON on `/set` (falling back to the
+inline-command endpoints documented in
+[02_api-reference.md](02_api-reference.md) on older firmware). **Built-in keep-alive:** as long
 as the set value is `≠ 0`, it's automatically resent every 45s so it doesn't
 fall victim to the device's 60s revert — no manual resending needed. It
 stops automatically at `0`.

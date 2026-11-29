@@ -530,6 +530,22 @@ project).
 - Important notes in all documents as GitHub alerts (`NOTE`, `TIP`,
   `IMPORTANT`, `WARNING`, `CAUTION`) instead of bold paragraphs.
 
+## 2026-11-29 — v0.11.0: writing via HTTP PUT JSON
+
+- Cloned the firmware repo `askoheat-plus-ng3` (state 6.0.bj72) and read the
+  interface docs (335, 364, 387, 230). Finding: text commands via GET do not
+  count as a connection for `TCP_CONNECTION` (`BROWSER CMD not connected`),
+  JSON commands via PUT do (`HTTP PUT JSON connected`).
+- Switch: `api.async_set_input` writes `SET_HEATER_STEP`, `LOAD_SETPOINT` and
+  `LOAD_FEEDIN` via `PUT /set`; on 404/405 it falls back once to the GET
+  commands (remembered per session); 503 and other errors do not trigger the
+  fallback. Details: [02_api-reference.md](02_api-reference.md).
+- Verified live (value `0`, harmless): 5.3.ek (`192.168.20.54`) and ANE.acn
+  (`192.168.1.201`) accept `PUT /set`; ANE ignores `VERBOSE`. Afterwards
+  `HTTP PUT JSON connected`. Fallback and 503 behaviour tested against a
+  simulated server.
+- New sensors `control_connection` and `control_connection_info`.
+
 ## Open points (TODO)
 
 - **Listing in the official HACS default store:** in preparation (Andreas

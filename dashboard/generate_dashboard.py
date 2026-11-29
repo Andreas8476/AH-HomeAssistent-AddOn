@@ -88,6 +88,7 @@ FALLBACK_ENTITIES = [
     ("load_feedin", "Einspeisewert"),
     ("feedin_source_select", "↳ Einspeisewert Quelle"),
     ("emergency_mode", "Notbetrieb"),
+    ("control_connection", "Steuerverbindung"),
 ]
 
 # Karte "Temperatur-Funktionen", aufgebaut wie die gleichnamige Kachel der

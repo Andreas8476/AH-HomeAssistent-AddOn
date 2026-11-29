@@ -12,6 +12,23 @@ Ausführlichere, erzählende Projekt-Historie (inkl. Begründungen/Entscheidunge
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-11-29
+
+### Geändert
+
+- Heizstufe, Leistungsvorgabe und Einspeisewert werden jetzt per HTTP PUT mit
+  JSON auf `/set` geschrieben (`SET_HEATER_STEP`, `LOAD_SETPOINT`,
+  `LOAD_FEEDIN`) statt per GET-Textbefehl. Das Gerät zeigt dann
+  `HTTP PUT JSON connected` statt `BROWSER CMD not connected`. Antwortet das
+  Gerät mit 404/405 (Firmware ohne `/set`), fällt der Client automatisch auf
+  die bisherigen GET-Befehle zurück. Keep-Alive und Notbetrieb unverändert.
+
+### Hinzugefügt
+
+- Sensor "Steuerverbindung" (`MODBUS.TCP_CONNECTION` aus dem regulären Poll)
+  und deaktivierter Detail-Sensor mit `TCP_CONNECTION_INFO` (letzte Vorgabe).
+- Dashboard: "Steuerverbindung" in der Tabelle "Alle Werte".
+
 ### Hinzugefügt
 
 - GitHub-Issue-Formulare (`.github/ISSUE_TEMPLATE/`) für Fehlermeldungen

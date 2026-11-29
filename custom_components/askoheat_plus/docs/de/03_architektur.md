@@ -123,8 +123,8 @@ Drei Schreibwege, je nach Art des Werts:
 
 ```mermaid
 flowchart TB
-    subgraph W1["Weg 1: Inline-Commands mit Keep-Alive"]
-        N1["number.py<br/>Heizstufe, Leistungsvorgabe,<br/>Einspeisewert"] --> C1["GET command mit value"]
+    subgraph W1["Weg 1: PUT JSON (Rückfall GET) mit Keep-Alive"]
+        N1["number.py<br/>Heizstufe, Leistungsvorgabe,<br/>Einspeisewert"] --> C1["PUT /set mit JSON<br/>Rückfall: GET command"]
         C1 --> R1["Refresh, der nächste Poll<br/>zeigt den Ist-Zustand"]
         N1 -.->|"alle 45 s, solange Wert ungleich 0"| C1
     end

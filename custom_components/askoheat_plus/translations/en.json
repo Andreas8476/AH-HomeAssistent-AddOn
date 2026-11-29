@@ -94,6 +94,12 @@
       "temperature_precise": {
         "name": "Temperature (precise)"
       },
+      "control_connection": {
+        "name": "Control connection"
+      },
+      "control_connection_info": {
+        "name": "Control connection (details)"
+      },
       "tcp_connection": {
         "name": "Modbus TCP connection"
       },

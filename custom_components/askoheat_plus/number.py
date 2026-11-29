@@ -27,6 +27,9 @@ from .const import (
     CMD_HEATER_STEP,
     CMD_LOAD_FEEDIN,
     CMD_LOAD_SETPOINT,
+    JSON_HEATER_STEP,
+    JSON_LOAD_FEEDIN,
+    JSON_LOAD_SETPOINT,
     FALLBACK_MAX_HEATER_STEP,
     FALLBACK_MAX_LOAD_SETPOINT,
     LOAD_FEEDIN_MAX,
@@ -45,7 +48,8 @@ _LOGGER = logging.getLogger(__name__)
 class AskoheatNumberEntityDescription(NumberEntityDescription):
     """Beschreibt ein ASKOHEAT+-Number-Steuerelement.
 
-    ``command`` ist der bereits URL-kodierte Schreib-Endpunkt (siehe const.py).
+    ``json_field`` ist das Feld für HTTP PUT auf /set, ``command`` der bereits
+    URL-kodierte GET-Befehl als Rückfall für ältere Firmware (siehe const.py).
     ``value_path`` liest den aktuellen Wert (zur Anzeige) aus gethome.json.
     ``max_value_path`` überschreibt, falls gesetzt, ``native_max_value``
     dynamisch mit einem bereits in gethome.json vorhandenen Wert
@@ -53,6 +57,7 @@ class AskoheatNumberEntityDescription(NumberEntityDescription):
     """
 
     command: str
+    json_field: str
     value_path: str
     max_value_path: str | None = None
 
@@ -66,6 +71,7 @@ NUMBER_DESCRIPTIONS: tuple[AskoheatNumberEntityDescription, ...] = (
         native_max_value=FALLBACK_MAX_HEATER_STEP,
         native_step=1,
         command=CMD_HEATER_STEP,
+        json_field=JSON_HEATER_STEP,
         value_path="SET_INPUTS.SET_HEATER_STEP",
         max_value_path=PATH_NUMBER_OF_STEPS,
     ),
@@ -79,6 +85,7 @@ NUMBER_DESCRIPTIONS: tuple[AskoheatNumberEntityDescription, ...] = (
         native_step=50,
         mode=NumberMode.BOX,
         command=CMD_LOAD_SETPOINT,
+        json_field=JSON_LOAD_SETPOINT,
         value_path="SET_INPUTS.SET_LOAD_SETPOINT",
         max_value_path=PATH_MAX_POWER,
     ),
@@ -92,13 +99,14 @@ NUMBER_DESCRIPTIONS: tuple[AskoheatNumberEntityDescription, ...] = (
         native_step=10,
         mode=NumberMode.BOX,
         command=CMD_LOAD_FEEDIN,
+        json_field=JSON_LOAD_FEEDIN,
         value_path="SET_INPUTS.SET_LOAD_FEEDIN",
     ),
 )
 
 
 class AskoheatNumber(AskoheatEntity, NumberEntity):
-    """Ein setzbarer ASKOHEAT+-Wert, geschrieben über einen Inline-Command-Endpunkt.
+    """Ein setzbarer ASKOHEAT+-Wert, geschrieben per HTTP PUT JSON (Rückfall: Inline-Command).
 
     Das Gerät setzt diese Werte von sich aus ~60s nach dem letzten Schreiben
     zurück, wenn sie niemand erneut sendet (herstellerseitig dokumentiertes
@@ -151,8 +159,10 @@ class AskoheatNumber(AskoheatEntity, NumberEntity):
 
     async def _async_send(self, value: float) -> None:
         try:
-            await self.coordinator.client.async_send_command(
-                self.entity_description.command, value
+            await self.coordinator.client.async_set_input(
+                self.entity_description.json_field,
+                self.entity_description.command,
+                value,
             )
         except AskoheatApiError as err:
             raise HomeAssistantError(
@@ -175,8 +185,10 @@ class AskoheatNumber(AskoheatEntity, NumberEntity):
             self._stop_keepalive()
             return
         try:
-            await self.coordinator.client.async_send_command(
-                self.entity_description.command, self._last_set_value
+            await self.coordinator.client.async_set_input(
+                self.entity_description.json_field,
+                self.entity_description.command,
+                self._last_set_value,
             )
         except AskoheatApiError as err:
             _LOGGER.warning(

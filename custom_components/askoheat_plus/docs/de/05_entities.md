@@ -31,6 +31,8 @@ bzw. bedienbar.
 | `number_of_heater` | Anzahl Heizstäbe | home | `ASKOHEAT_PLUS_INFO.NUMBER_OF_HEATER` | Zahl, diagnostic | nein |
 | `number_of_steps` | Anzahl Heizstufen | home | `ASKOHEAT_PLUS_INFO.NUMBER_OF_STEPS` | Zahl, diagnostic | nein |
 | `temperature_precise` | Temperatur (präzise) | temperature_calibration | `TEMPERATURE_0.VALUE` | °C, 2 Nachkommastellen, diagnostic | ja |
+| `control_connection` | Steuerverbindung | home | `MODBUS.TCP_CONNECTION` | Text, diagnostic (z.B. `HTTP PUT JSON connected`) | ja |
+| `control_connection_info` | Steuerverbindung (Details) | home | `MODBUS.TCP_CONNECTION_INFO` | Text, diagnostic | nein |
 | `tcp_connection` | Modbus TCP Verbindung | wizard_status | `MODBUS_INFO.TCP_CONNECTION` | Text, diagnostic | nein |
 | `rtu_connection` | Modbus RTU Verbindung | wizard_status | `MODBUS_INFO.RTU_CONNECTION` | Text, diagnostic | nein |
 | `pv_peak` | PV-Spitzenleistung | registration | `EXTRA.PV_PEAK` | Zahl, diagnostic | nein |
@@ -67,8 +69,9 @@ Assistant zu laufen.
 ## Number-Entities (`number.py`, Phase 2 — schreibbar)
 
 Zeigen den aktuellen Sollwert (`SET_INPUTS.*` aus `gethome.json`) an **und**
-setzen ihn beim Ändern über die in [02_api-referenz.md](02_api-referenz.md)
-dokumentierten Inline-Command-Endpunkte. **Keep-Alive eingebaut:** solange der
+setzen ihn beim Ändern per HTTP PUT mit JSON auf `/set` (Rückfall auf die in
+[02_api-referenz.md](02_api-referenz.md) dokumentierten Inline-Command-Endpunkte
+bei älterer Firmware). **Keep-Alive eingebaut:** solange der
 gesetzte Wert `≠ 0` ist, wird er automatisch alle 45s erneut gesendet, damit
 er nicht dem geräteseitigen 60s-Verfall zum Opfer fällt — kein manuelles
 Nachsetzen nötig. Bei `0` stoppt das Keep-Alive automatisch.

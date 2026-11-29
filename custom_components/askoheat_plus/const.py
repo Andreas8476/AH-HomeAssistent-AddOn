@@ -38,6 +38,13 @@ CMD_HEATER_STEP = "heater%20step"
 CMD_LOAD_SETPOINT = "load%20setpoint"
 CMD_LOAD_FEEDIN = "load%20feedin"
 
+# JSON-Felder für HTTP PUT auf /set (bevorzugter Schreibweg, das Gerät zeigt
+# dann "HTTP PUT JSON connected"); die CMD_*-Textbefehle oben sind der
+# Rückfall für ältere Firmware ohne /set.
+JSON_HEATER_STEP = "SET_HEATER_STEP"
+JSON_LOAD_SETPOINT = "LOAD_SETPOINT"
+JSON_LOAD_FEEDIN = "LOAD_FEEDIN"
+
 # Parameterlose Befehle (kein ?value=), wirken wie der physische Taster am
 # Gerät — kein 60s-Auto-Verfall, daher hier kein Keep-Alive nötig.
 CMD_EMERGENCY_ON = "on"

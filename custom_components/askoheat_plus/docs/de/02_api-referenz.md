@@ -108,6 +108,32 @@ Pfad:
 Implementiert in `api.py` (`AskoheatApiClient.async_send_command`) und
 `number.py` (`AskoheatNumber.async_set_native_value`).
 
+### Bevorzugter Weg seit v0.11.0: HTTP PUT mit JSON
+
+Die drei Werte werden bevorzugt per `PUT http://<IP>/set` mit
+`Content-Type: application/json` geschrieben (`AskoheatApiClient.async_set_input`
+→ `async_put_json`). Grund: Das Gerät zählt einen JSON-Heizbefehl als
+Verbindung (`MODBUS.TCP_CONNECTION` = `HTTP PUT JSON connected`), ein
+Textbefehl per GET dagegen nur als `BROWSER CMD not connected`.
+
+| Number-Entity | JSON-Feld | GET-Rückfall |
+|---|---|---|
+| Ziel-Heizstufe | `SET_HEATER_STEP` | `heater%20step?value=x` |
+| Leistungsvorgabe | `LOAD_SETPOINT` | `load%20setpoint?value=nnn` |
+| Einspeisewert | `LOAD_FEEDIN` | `load%20feedin?value=nnn` |
+
+- Body z.B. `{"SET_HEATER_STEP": "5", "VERBOSE": "off"}`, Werte als Text.
+  `VERBOSE: off` verkürzt die Antwort auf `OK` (ältere Firmware, z.B. ANE,
+  ignoriert das und liefert `getcmd.json`; beides ist HTTP 200 und wird verworfen).
+- **Rückfall:** Antwortet das Gerät auf `PUT /set` mit 404 oder 405 (Firmware
+  ohne `/set`), schaltet der Client für die Sitzung auf die GET-Befehle um
+  (`put_supported` = `False`). Andere Fehler (z.B. 503 "UPDATE IN PROGRESS")
+  lösen **keinen** Rückfall aus, sondern einen Fehler in der UI.
+- Der Keep-Alive (45 s) bleibt unverändert, auch PUT-Vorgaben verfallen.
+- Live geprüft am 2026-11-29 gegen 5.3.ek und ANE.acn: beide antworten mit
+  200 und zeigen danach `HTTP PUT JSON connected`. Notbetrieb (`on`/`off`) hat
+  keine PUT-Entsprechung und bleibt GET.
+
 Zusätzlich gibt es **parameterlose** Befehle, die exakt der physischen Taste
 am Gerät entsprechen — kein `?value=`, kein 60s-Verfall (das Gerät behält den
 Zustand bis zur nächsten Betätigung, wie eine echte Taste):

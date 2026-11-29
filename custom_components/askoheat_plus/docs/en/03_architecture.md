@@ -124,8 +124,8 @@ Three write paths, depending on the kind of value:
 
 ```mermaid
 flowchart TB
-    subgraph W1["Path 1: inline commands with keep-alive"]
-        N1["number.py<br/>heater step, load setpoint,<br/>feed-in value"] --> C1["GET command with value"]
+    subgraph W1["Path 1: PUT JSON (GET fallback) with keep-alive"]
+        N1["number.py<br/>heater step, load setpoint,<br/>feed-in value"] --> C1["PUT /set with JSON<br/>fallback: GET command"]
         C1 --> R1["Refresh, the next poll<br/>shows the actual state"]
         N1 -.->|"every 45 s while value is not 0"| C1
     end

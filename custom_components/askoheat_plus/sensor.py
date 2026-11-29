@@ -263,6 +263,21 @@ SENSOR_DESCRIPTIONS: tuple[AskoheatSensorEntityDescription, ...] = (
         value_fn=_number("TEMPERATURE_0.VALUE"),
     ),
     AskoheatSensorEntityDescription(
+        key="control_connection",
+        translation_key="control_connection",
+        icon="mdi:lan-connect",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_text("MODBUS.TCP_CONNECTION"),
+    ),
+    AskoheatSensorEntityDescription(
+        key="control_connection_info",
+        translation_key="control_connection_info",
+        icon="mdi:information-outline",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=_text("MODBUS.TCP_CONNECTION_INFO"),
+    ),
+    AskoheatSensorEntityDescription(
         key="tcp_connection",
         translation_key="tcp_connection",
         icon="mdi:lan-connect",
