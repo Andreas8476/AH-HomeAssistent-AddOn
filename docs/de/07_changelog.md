@@ -662,3 +662,22 @@ Doku auf den Marketplace umgestellt (v0.15.2).
   einzelne Sensoren abgebildet — Freitext-Parsing bewusst auf später verschoben.
 - **EW-Sperre (`128`) / direkte Heizstufen-Pfade (`0`–`19`):** nicht als eigene
   Entities abgebildet, nur die reguläre Ziel-Heizstufe.
+
+## 2026-12-04 — v0.16.0: Dashboard kommt mit der Integration
+
+- Anlass: Bei der ersten Installation über den Marketplace (bei einem
+  Bekannten von Andreas) lief die Integration, aber das Dashboard fehlte. Der
+  Marketplace installiert nur `custom_components/askoheat_plus/`; Dashboard-
+  YAML, `configuration.yaml`-Eintrag und Bilder in `www/` gab es nur auf
+  Andreas' System.
+- Lösung: `dashboard.py` registriert das Dashboard als Lovelace-Panel
+  (`/askoheat-plus`) mit einer `LovelaceConfig`-Unterklasse, die die
+  Konfiguration bei jedem Abruf aus der Entity-Registry baut
+  (`dashboard_views.py`, Logik aus dem früheren `generate_dashboard.py`).
+  Bilder liegen in `images/` und werden per Static-Path ausgeliefert.
+- Entscheidung: interne Lovelace-API statt eigener JavaScript-Karte —
+  deutlich weniger Code; Fehler werden abgefangen und nur geloggt.
+- Beim Start mit zwei Geräten hielt das zweite das vom ersten gerade
+  angelegte Dashboard für ein fremdes (Warnung im Log) → Setup per
+  `asyncio.Lock` serialisiert.
+- Andreas' System: `lovelace:`-Block aus `configuration.yaml` entfernt.

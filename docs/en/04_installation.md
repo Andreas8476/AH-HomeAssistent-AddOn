@@ -191,9 +191,8 @@ without removing and re-adding the integration:
 
 Each ASKOHEAT+ is set up as its own integration instance — simply go
 through **Settings → Devices & Services → Add Integration → "ASKOHEAT+"**
-again (section "Set up") with the address of the second device. Afterward, for a
-dedicated dashboard view per device, run:
-[`dashboard/generate_dashboard.py`](../../dashboard/generate_dashboard.py),
+again (section "Set up") with the address of the second device. The "ASKOHEAT+"
+dashboard automatically gets a dedicated view (tab) for it,
 see [11_dashboard.md](11_dashboard.md).
 
 ### Removing a device
@@ -202,8 +201,8 @@ see [11_dashboard.md](11_dashboard.md).
 **Delete**. Home Assistant automatically removes the device and all its
 entities from the registry — no manual cleanup needed. (Pure historical
 data in the recorder database is deliberately kept, that's normal Home
-Assistant behavior.) Afterward, re-run `generate_dashboard.py` if needed so
-the removed device's view also disappears from the dashboard.
+Assistant behavior.) The device's view disappears from the dashboard
+automatically; after the last device, the dashboard itself is removed too.
 
 ## Option B: manual installation (without Marketplace/HACS)
 

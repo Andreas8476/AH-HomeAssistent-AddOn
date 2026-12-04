@@ -51,6 +51,8 @@ flowchart LR
       api.py  coordinator.py  entity.py  config_flow.py  link.py
       sensor.py  binary_sensor.py  number.py  switch.py
       time.py  select.py  button.py
+      dashboard.py  dashboard_views.py              # "ASKOHEAT+" dashboard (since v0.16.0)
+      images/boiler-sensors.png  boiler-meter.png   # Andreas' original dashboard images
       translations/{de,en}.json
       brand/                                        # ASKOMA logo (icon/logo, HA 2026.3+ convention)
   docs/                                             # documentation, not part of the HACS install
@@ -58,12 +60,9 @@ flowchart LR
     en/                                             # English translation
     product_pics/                                   # product/screenshot images for README/docs
   dashboard/
-    generate_dashboard.py                           # generates the dashboard per device
-    askoheat_plus_dashboard.yaml                    # generated, YAML-mode Lovelace dashboard
-    images/boiler-sensors.png  boiler-meter.png     # Andreas' original images
+    preview.py                                      # dashboard screenshots (development)
 
 /homeassistant/custom_components/askoheat_plus       # Symlink -> ../askoheat_plus/custom_components/askoheat_plus
-/homeassistant/www/askoheat_plus                     # REAL copy of the images (no symlink possible, see 11_dashboard.md)
 ```
 
 > [!NOTE]
@@ -77,12 +76,11 @@ flowchart LR
 > No file duplication, one source of truth. Git is only initialized inside
 > `/homeassistant/askoheat_plus/`.
 
-> [!WARNING]
-> **Exception, dashboard images:** the same symlink trick does **not** work for
-> `www/askoheat_plus` — Home Assistant's `/local/` file server doesn't follow
-> symlinks pointing outside `www/` (a security measure). The images therefore
-> live there as a real, manually synced copy. Details:
-> [11_dashboard.md](11_dashboard.md).
+> [!NOTE]
+> **Dashboard images:** since v0.16.0 they live in the integration folder
+> (`images/`) and are served by the integration under `/askoheat_plus_static/`.
+> The former copy under `www/askoheat_plus/` is no longer needed.
+> Details: [11_dashboard.md](11_dashboard.md).
 
 ## Module responsibilities
 

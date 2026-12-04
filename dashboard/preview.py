@@ -24,7 +24,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -59,7 +58,7 @@ def main() -> int:
     ap.add_argument("--token-file")
     ap.add_argument("--out", default="preview")
     ap.add_argument("--chromium", default="/usr/bin/chromium")
-    ap.add_argument("--views", nargs="*", help="Pfade der Ansichten (Standard: alle aus dem YAML)")
+    ap.add_argument("--views", nargs="*", help="Pfade der Ansichten (Standard: alle Ansichten des Dashboards)")
     args = ap.parse_args()
 
     token = os.environ.get("HA_TOKEN") or (
@@ -69,8 +68,7 @@ def main() -> int:
         print("Kein Token: HA_TOKEN setzen oder --token-file angeben.", file=sys.stderr)
         return 2
 
-    yaml_text = (Path(__file__).parent / "askoheat_plus_dashboard.yaml").read_text()
-    view_paths = args.views or re.findall(r"^  - title: .*\n    path: (\S+)", yaml_text, re.M)
+    view_paths: list[str] = args.views or []
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -91,6 +89,16 @@ def main() -> int:
                 f"localStorage.setItem('hassTokens', JSON.stringify({auth_storage(args.url, token)}));"
             )
             page = ctx.new_page()
+            if not view_paths:
+                # Ansichten direkt aus Home Assistant lesen: das Dashboard wird
+                # seit v0.16.0 von der Integration zur Laufzeit erzeugt.
+                page.goto(f"{args.url}/{DASHBOARD_PATH}", wait_until="networkidle")
+                page.wait_for_timeout(2000)
+                view_paths = page.evaluate(
+                    """async (p) => (await document.querySelector('home-assistant').hass
+                        .callWS({type: 'lovelace/config', url_path: p})).views.map(v => v.path)""",
+                    DASHBOARD_PATH,
+                )
             for view in view_paths:
                 page.goto(f"{args.url}/{DASHBOARD_PATH}/{view}", wait_until="networkidle")
                 page.wait_for_timeout(4000)  # Karten rendern asynchron

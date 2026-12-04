@@ -12,6 +12,41 @@ Ausführlichere, erzählende Projekt-Historie (inkl. Begründungen/Entscheidunge
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-04
+
+### Behoben
+
+- **Dashboard fehlte nach der Installation über den Marketplace.** Der
+  Marketplace installiert nur `custom_components/askoheat_plus/`; das
+  Dashboard musste bisher per Skript erzeugt, in `configuration.yaml`
+  eingetragen und die Bilder nach `www/` kopiert werden.
+
+### Geändert
+
+- Die Integration stellt das Dashboard **„ASKOHEAT+“** jetzt selbst bereit
+  (Seitenleiste, URL `/askoheat-plus`), mit einer Ansicht pro Gerät. Die
+  Ansichten werden live aus der Entity-Registry erzeugt: Gerät hinzufügen,
+  umbenennen oder löschen wirkt ohne Skript und ohne Neustart.
+- Die Dashboard-Bilder liegen jetzt in der Integration (`images/`) und werden
+  unter `/askoheat_plus_static/` ausgeliefert; `www/askoheat_plus/` wird
+  nicht mehr gebraucht.
+- Deaktivierte Entities (z. B. ein nicht angeschlossener Fühler) erscheinen
+  nicht mehr als „nicht verfügbar“ im Dashboard.
+- `manifest.json`: Abhängigkeiten `frontend`, `http`, `lovelace`.
+
+### Entfernt
+
+- `dashboard/generate_dashboard.py` und `dashboard/askoheat_plus_dashboard.yaml`.
+  `dashboard/preview.py` liest die Ansichten jetzt direkt aus Home Assistant.
+
+### Umstieg von v0.15.x
+
+- Wer das Dashboard früher selbst eingetragen hat: den Block
+  `lovelace: dashboards: askoheat-plus:` aus `configuration.yaml` entfernen
+  und Home Assistant neu starten. Solange er existiert, legt die Integration
+  ihr Dashboard nicht an und schreibt eine Warnung ins Log. Siehe
+  [docs/de/11_dashboard.md](docs/de/11_dashboard.md#umstieg-von-v015x).
+
 ### Dokumentation
 
 - README: Klarstellung, dass ASKOMA an dem Projekt nicht beteiligt ist und

@@ -1,13 +1,19 @@
 {
   "domain": "askoheat_plus",
   "name": "ASKOHEAT+",
-  "codeowners": ["@Andreas8476"],
+  "codeowners": [
+    "@Andreas8476"
+  ],
   "config_flow": true,
-  "dependencies": [],
+  "dependencies": [
+    "frontend",
+    "http",
+    "lovelace"
+  ],
   "documentation": "https://github.com/Andreas8476/AH-HomeAssistent-AddOn",
   "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/Andreas8476/AH-HomeAssistent-AddOn/issues",
   "requirements": [],
-  "version": "0.15.2"
+  "version": "0.16.0"
 }

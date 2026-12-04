@@ -200,10 +200,9 @@ ohne die Integration zu entfernen und neu einzurichten:
 
 Jeder ASKOHEAT+ wird als eigene Integrationsinstanz eingerichtet — einfach
 **Einstellungen → Geräte & Dienste → Integration hinzufügen → "ASKOHEAT+"**
-erneut durchlaufen (Abschnitt "Einrichten") mit der Adresse des zweiten Geräts. Danach für
-eine eigene Dashboard-Ansicht je Gerät:
-[`dashboard/generate_dashboard.py`](../../dashboard/generate_dashboard.py)
-ausführen, siehe [11_dashboard.md](11_dashboard.md).
+erneut durchlaufen (Abschnitt "Einrichten") mit der Adresse des zweiten Geräts. Das
+Dashboard "ASKOHEAT+" bekommt dafür automatisch eine eigene Ansicht (Tab),
+siehe [11_dashboard.md](11_dashboard.md).
 
 ### Ein Gerät entfernen
 
@@ -211,9 +210,9 @@ ausführen, siehe [11_dashboard.md](11_dashboard.md).
 **Löschen**. Home Assistant entfernt dabei automatisch das Gerät und alle
 zugehörigen Entitäten aus der Registry — kein manuelles Aufräumen nötig.
 (Reine Verlaufsdaten in der Recorder-Datenbank bleiben bewusst erhalten,
-das ist normales Home-Assistant-Verhalten.) Danach ggf.
-`generate_dashboard.py` erneut laufen lassen, damit die Ansicht des
-entfernten Geräts auch aus dem Dashboard verschwindet.
+das ist normales Home-Assistant-Verhalten.) Die Ansicht des Geräts
+verschwindet automatisch aus dem Dashboard; nach dem letzten Gerät auch das
+Dashboard selbst.
 
 ## Variante B: Manuelle Installation (ohne Marketplace/HACS)
 

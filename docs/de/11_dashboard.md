@@ -4,17 +4,17 @@
 
 ## Was es ist
 
-Ein eigenes, per YAML versioniertes Lovelace-Dashboard "ASKOHEAT+"
-(`dashboard/askoheat_plus_dashboard.yaml` im Repo) — **eine eigene Ansicht
+Ein eigenes Lovelace-Dashboard "ASKOHEAT+", das die Integration selbst
+bereitstellt (seit v0.16.0, siehe unten) — **eine eigene Ansicht
 (View/Tab) pro eingerichtetem ASKOHEAT+-Gerät**, mit zwei `picture-elements`-
 Karten je Ansicht, die Andreas' eigene Askoma-Renderbilder als Hintergrund
 zeigen und Live-Werte als Overlay-Labels direkt auf dem Bild positionieren:
 
-- **Karte 1** (`dashboard/images/boiler-sensors.png`): Temperatursensoren
+- **Karte 1** (`custom_components/askoheat_plus/images/boiler-sensors.png`): Temperatursensoren
   0–4 (Sensor 0 = immer am Heizstab) sowie die aktuelle Heizleistung, plus
   eine Zeile mit dem Zeitpunkt der letzten Aktualisierung ("Herzschlag") und
   der Geräte-IP-Adresse.
-- **Karte 2** (`dashboard/images/boiler-meter.png`): Ziel-Heizstufe am Tank,
+- **Karte 2** (`custom_components/askoheat_plus/images/boiler-meter.png`): Ziel-Heizstufe am Tank,
   Leistungsvorgabe und Einspeisewert am Zählerschrank im Bild.
 - Zwei **Verlaufs-Grafen** (`history-graph`): Temperaturverlauf (Sensor 0–4)
   und Heizleistungsverlauf, beide standardmäßig mit `hours_to_show: 24`.
@@ -36,7 +36,7 @@ sie nebeneinander:
 > **Smartphone:** Die beschrifteten Bilder (Abschnitt 3) sind auf schmalen
 > Bildschirmen kaum lesbar (Labels überlappen, Schrift zu klein). Sie werden
 > unter 600 px Breite per `visibility`-Bedingung ausgeblendet; die Kacheln
-> oben zeigen dieselben Werte. In `generate_dashboard.py` lässt sich das mit
+> oben zeigen dieselben Werte. In `dashboard_views.py` lässt sich das mit
 > `MOBILE_SHOW_IMAGES = True` ändern (Bilder dann ganz unten).
 
 **Vorschau-Screenshots:** `dashboard/preview.py` startet einen headless
@@ -70,10 +70,8 @@ Temperatur-/Leistungsverlauf, ohne extra in die Entity-Historie zu wechseln.
 `history-graph` ist die passende Standard-Lovelace-Karte dafür — braucht
 keine eigene Recorder-Konfiguration, da Home Assistant Sensor-Historie
 ohnehin standardmäßig aufzeichnet. `hours_to_show: 24` ist der von Andreas
-gewünschte Standard-Zeitraum, im UI-Karteneditor jederzeit änderbar (wird
-aber wie die Label-Positionen bei einem erneuten Skript-Lauf überschrieben —
-für eine dauerhafte Änderung `HISTORY_TEMPERATURE_KEYS`/`HISTORY_LOAD_KEY`
-bzw. den `hours_to_show`-Wert direkt in `generate_dashboard.py` anpassen).
+gewünschte Standard-Zeitraum (änderbar über `HISTORY_TEMPERATURE_KEYS`/
+`HISTORY_LOAD_KEY` bzw. den `hours_to_show`-Wert in `dashboard_views.py`).
 
 > [!NOTE]
 > **Zu den Bildern:** Es sind Andreas' eigene, unveränderte
@@ -101,107 +99,85 @@ In "Alle Werte" gibt es außerdem je ein Auswahlfeld **"↳ … Quelle"** unter
 Leistungsvorgabe und Einspeisewert, um dort direkt eine Entity zu
 verknüpfen, siehe [10_automatisierung.md](10_automatisierung.md).
 
-## Mehrere Heizstäbe: automatisch generiert, nicht von Hand gepflegt
+## Mehrere Heizstäbe: automatisch, ohne Skript (seit v0.16.0)
 
 So entsteht das Dashboard:
 
 ```mermaid
 flowchart LR
-    CE[".storage/core.config_entries<br/>eingerichtete Geräte"] --> GEN
-    ER[".storage/core.entity_registry<br/>Entity-IDs"] --> GEN
-    GEN["generate_dashboard.py"] --> Y["askoheat_plus_dashboard.yaml<br/>eine Ansicht pro Gerät"] --> RS["ha core restart"] --> DASH["Dashboard ASKOHEAT+<br/>in der Seitenleiste"]
+    CE["Eingerichtete ASKOHEAT+-Geräte<br/>(Config-Entries)"] --> DV
+    ER["Entity-Registry<br/>aktuelle Entity-IDs"] --> DV
+    DV["dashboard_views.py<br/>eine Ansicht pro Gerät"] --> DASH["Dashboard ASKOHEAT+<br/>in der Seitenleiste"]
 ```
 
-**Das Problem:** Lovelace-YAML kann nicht "für jedes ASKOHEAT+-Gerät eine
-Karte" generisch ausdrücken — `picture-elements`-Elemente brauchen konkrete
-Entity-IDs, und die hängen vom Artikelnamen des jeweiligen Geräts ab (der
-erst nach dem Einrichten bekannt ist). Zwei Geräte können dabei sogar
-unterschiedlich benannte IDs für dasselbe Feld bekommen (z.B. mit/ohne
-Bereichs-Präfix, je nachdem ob dem Gerät beim Erstellen der Entities schon
-ein Home-Assistant-Bereich zugewiesen war) — von Hand pflegen ist also
-sowohl mühsam als auch fehleranfällig.
+Die Integration stellt das Dashboard **selbst** bereit
+([`dashboard.py`](../../custom_components/askoheat_plus/dashboard.py)):
 
-**Die Lösung:** [`dashboard/generate_dashboard.py`](../../dashboard/generate_dashboard.py) —
-ein Skript, das `askoheat_plus_dashboard.yaml` **komplett neu erzeugt**,
-indem es direkt in Home Assistants eigener Registry
-(`.storage/core.config_entries` + `.storage/core.entity_registry`) nachschaut,
-welche ASKOHEAT+-Geräte aktuell eingerichtet sind, und für jedes automatisch
-eine eigene Ansicht mit den korrekten Entity-IDs baut.
+- Beim Einrichten des ersten Geräts registriert sie das Dashboard
+  "ASKOHEAT+" (URL `/askoheat-plus`, Symbol `mdi:radiator`) in der
+  Seitenleiste. Nach dem Löschen des letzten Geräts verschwindet es wieder.
+- Die Lovelace-Konfiguration wird **bei jedem Abruf** aus der Entity-Registry
+  gebaut ([`dashboard_views.py`](../../custom_components/askoheat_plus/dashboard_views.py)).
+  Gerät hinzufügen, umbenennen, Bereich ändern: Die Ansichten passen sich
+  ohne Skript und ohne Neustart an; offene Browser bekommen einen Hinweis
+  zum Neuladen.
+- Deaktivierte Entities (z. B. ein nicht angeschlossener Fühler T4) werden
+  ausgelassen statt als "nicht verfügbar" angezeigt.
 
-```sh
-python3 /homeassistant/askoheat_plus/dashboard/generate_dashboard.py
-ha core check && ha core restart
-```
+**Warum:** Bis v0.15.x erzeugte `dashboard/generate_dashboard.py` eine
+YAML-Datei, die man in `configuration.yaml` eintragen musste; die Bilder
+mussten von Hand nach `www/` kopiert werden. Der Marketplace installiert
+aber nur `custom_components/askoheat_plus/` — bei einer Neuinstallation
+fehlte das Dashboard deshalb komplett (aufgefallen bei der ersten
+Installation bei einem Bekannten, 2026-12-04).
 
-**Wann ausführen:** nach jedem Hinzufügen, Entfernen oder Umbenennen eines
-ASKOHEAT+-Geräts. Das Skript überschreibt die Datei jedes Mal komplett neu
-aus dem aktuellen Registry-Stand — keine Handbearbeitung nötig, aber auch
-keine von Hand vorgenommenen Anpassungen (z.B. verschobene Label-Positionen)
-bleiben über einen Neu-Lauf hinweg erhalten. Wer Positionen dauerhaft anders
-haben möchte, passt die Koordinaten-Konstanten (`SENSOR_ELEMENTS`,
-`METER_ELEMENTS`) direkt im Skript an, nicht in der generierten YAML-Datei.
+**Technik:** Das Dashboard ist eine Unterklasse von `LovelaceConfig`
+(interne Klasse der Lovelace-Integration), eingetragen in
+`hass.data[LOVELACE_DATA].dashboards` und als Lovelace-Panel registriert.
+Das ist keine offizielle API. Schlägt es nach einem Home-Assistant-Update
+fehl, protokolliert die Integration nur eine Warnung und läuft ansonsten
+normal weiter.
 
-**Warum ein Skript statt einer generischen Lovelace-Karte/Custom-Card:** Eine
-"für-jedes-Gerät"-Logik direkt in Lovelace würde eine eigene JavaScript-
-Custom-Card erfordern (deutlich mehr Aufwand/Wartung als ein 150-Zeilen-
-Python-Skript, das man bei Bedarf einmal laufen lässt).
+## Bearbeiten und eigene Anpassungen
 
-## Warum ein eigenes YAML-Dashboard (statt UI-Dashboard)
+Das Dashboard läuft im Modus "YAML" und ist im UI **nicht bearbeitbar**
+(es wird ja ständig neu erzeugt). Für eigene Anpassungen ein neues, eigenes
+Dashboard anlegen → ⋮ → Bearbeiten → ⋮ → Rohdaten-Konfigurationseditor →
+die Karten von hier übernehmen. Dieses
+eigene Dashboard wird von Updates nicht mehr angefasst, passt sich aber auch
+nicht mehr automatisch an neue Geräte an.
 
-Alle bisherigen Dashboards in diesem HA-Setup (`stegi-home`,
-`solar-manager-v2`, `home-uebersicht`) sind UI-verwaltet
-(`.storage/lovelace.*`). Für ASKOHEAT+ gibt es stattdessen ein **eigenes,
-separates YAML-Mode-Dashboard**, registriert über einen neuen `lovelace:`-
-Block in `configuration.yaml`:
+Dauerhafte Änderungen am Standard-Layout (Label-Positionen `SENSOR_ELEMENTS`/
+`METER_ELEMENTS`, `hours_to_show`, `MOBILE_SHOW_IMAGES` usw.) gehören in
+`dashboard_views.py`.
+
+## Bilder
+
+Die Bilder liegen im Integrationsordner unter
+`custom_components/askoheat_plus/images/` und werden von der Integration
+unter `/askoheat_plus_static/boiler-sensors.png` bzw. `…/boiler-meter.png`
+ausgeliefert. Sie kommen also mit jeder Installation und jedem Update über
+den Marketplace mit. (Früher: Kopie unter `www/askoheat_plus/`, weil der
+`/local/`-Server keinen Symlinks aus `www/` heraus folgt — nicht mehr nötig.)
+
+## Umstieg von v0.15.x
+
+Wer das Dashboard früher selbst eingetragen hat, muss den alten Block aus
+`configuration.yaml` **entfernen** und Home Assistant neu starten:
 
 ```yaml
 lovelace:
   dashboards:
-    askoheat-plus:
+    askoheat-plus:      # <- diesen Eintrag löschen
       mode: yaml
       filename: askoheat_plus/dashboard/askoheat_plus_dashboard.yaml
-      title: ASKOHEAT+
-      icon: mdi:radiator
-      show_in_sidebar: true
 ```
 
-Vorteil: komplett versioniert im Projekt-Repo (passt zum "alles an einem
-Ort"-Prinzip), rührt die bestehenden UI-Dashboards nicht an.
+Solange er existiert, legt die Integration ihr Dashboard nicht an (gleiche
+URL) und schreibt eine Warnung ins Log. Die alte Kopie unter
+`www/askoheat_plus/` kann gelöscht werden.
 
-## Bilder müssen zusätzlich nach `www/` kopiert werden
+## Vorschau-Screenshots
 
-> [!WARNING]
-> **Einschränkung, die die ursprüngliche Symlink-Idee (wie bei
-> `custom_components/`) verhindert hat:** Home Assistants statischer
-> Datei-Server (`/local/` → `<config>/www/`) folgt aus Sicherheitsgründen
-> **keinen Symlinks, die aus `www/` herauszeigen** — ein Versuch, die Bilder
-> nur per Symlink aus `dashboard/images/` nach `www/askoheat_plus/`
-> einzuhängen, ergab durchgehend `404`.
-
-Deshalb: die Bilder liegen **zusätzlich als echte Kopie** unter
-`/homeassistant/www/askoheat_plus/` (nicht Teil des Git-Repos, da außerhalb
-von `/homeassistant/askoheat_plus/`). Die Master-Kopien im Repo bleiben unter
-`dashboard/images/`. **Bei Änderung der Bilder: erneut nach
-`www/askoheat_plus/` kopieren:**
-
-```sh
-cp /homeassistant/askoheat_plus/dashboard/images/*.png /homeassistant/www/askoheat_plus/
-```
-
-## Positionen anpassen
-
-Im Lovelace-UI (nicht im YAML-Editor, siehe oben — wird beim nächsten
-Skript-Lauf überschrieben): Dashboard "ASKOHEAT+" öffnen → gewünschte
-Geräte-Ansicht/Tab → Stift-Symbol → betroffene `picture-elements`-Karte →
-Element auswählen → per Drag&Drop verschieben. Für dauerhafte Änderungen:
-Koordinaten in `dashboard/generate_dashboard.py` (`SENSOR_ELEMENTS`/
-`METER_ELEMENTS`) anpassen.
-
-## Für andere Nutzer (HACS-Installation)
-
-`generate_dashboard.py` braucht Lese-Zugriff auf
-`/homeassistant/.storage/core.config_entries` und `core.entity_registry` —
-läuft also direkt auf dem HA-Host (per Terminal-Add-on, siehe
-[04_installation.md](04_installation.md)). Vor der Ausführung: eigene Bilder
-(oder Andreas' Originale, `dashboard/images/`) nach `www/askoheat_plus/`
-kopieren — das passiert nicht automatisch durch HACS.
+`dashboard/preview.py` (siehe oben) liest die Ansichten jetzt direkt aus
+Home Assistant (`lovelace/config`), statt aus der früheren YAML-Datei.

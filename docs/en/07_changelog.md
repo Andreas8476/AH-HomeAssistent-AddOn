@@ -660,3 +660,22 @@ docs switched to the Marketplace (v0.15.2).
   as individual sensors — free-text parsing deliberately postponed.
 - **Lockout (`128`) / direct heater-step paths (`0`–`19`):** not mapped as own
   entities, only the regular target heater step.
+
+## 2026-12-04 — v0.16.0: the dashboard ships with the integration
+
+- Trigger: on the first Marketplace install (at a friend of Andreas'), the
+  integration worked but the dashboard was missing. The Marketplace only
+  installs `custom_components/askoheat_plus/`; the dashboard YAML, the
+  `configuration.yaml` entry and the images in `www/` only existed on
+  Andreas' system.
+- Fix: `dashboard.py` registers the dashboard as a Lovelace panel
+  (`/askoheat-plus`) with a `LovelaceConfig` subclass that builds the config
+  from the entity registry on every request (`dashboard_views.py`, logic from
+  the former `generate_dashboard.py`). Images live in `images/` and are served
+  via a static path.
+- Decision: internal Lovelace API instead of a custom JavaScript card — far
+  less code; errors are caught and only logged.
+- On startup with two devices, the second one mistook the dashboard just
+  created by the first for a foreign one (log warning) → setup serialized
+  with an `asyncio.Lock`.
+- Andreas' system: `lovelace:` block removed from `configuration.yaml`.

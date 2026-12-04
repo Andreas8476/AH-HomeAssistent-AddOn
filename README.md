@@ -74,6 +74,8 @@ benutzerdefiniertes Repository und keine GitHub-Anmeldung nötig.
 3. Der Einrichtungsdialog öffnet sich: die IP-Adresse des Heizstabs eingeben,
    fertig. (Später: **Einstellungen → Geräte & Dienste → Integration
    hinzufügen → ASKOHEAT+**.)
+4. Das Dashboard **„ASKOHEAT+“** erscheint automatisch in der Seitenleiste
+   (ggf. die Seite im Browser einmal neu laden).
 
 **Home Assistant 2026.10 oder älter (HACS):**
 
@@ -82,7 +84,8 @@ benutzerdefiniertes Repository und keine GitHub-Anmeldung nötig.
 1. In **HACS** nach **„ASKOHEAT+“** suchen (oder den Knopf oben benutzen),
    **Herunterladen** klicken und Home Assistant neu starten.
 2. **Einstellungen → Geräte & Dienste → Integration hinzufügen → ASKOHEAT+**,
-   die IP-Adresse des Heizstabs eingeben, fertig.
+   die IP-Adresse des Heizstabs eingeben, fertig. Das Dashboard
+   **„ASKOHEAT+“** erscheint automatisch in der Seitenleiste.
 
 > [!TIP]
 > Findet die Suche ASKOHEAT+ nicht, ohne Marketplace/HACS installieren oder
@@ -123,7 +126,8 @@ to the device **locally, no cloud needed**.
 **Install:** ASKOHEAT+ is in the default catalog of the **Marketplace** (built
 into Home Assistant 2026.11 and newer, formerly the **HACS** add-on). Settings →
 Marketplace → search **ASKOHEAT+** → Install → enter the device IP in the setup
-dialog. No custom repository and no GitHub login needed. On Home Assistant
+dialog. The "ASKOHEAT+" dashboard then appears in the sidebar automatically.
+No custom repository and no GitHub login needed. On Home Assistant
 2026.10 or older, search for ASKOHEAT+ in HACS, download it and restart. It is
 an integration, so it cannot be added under *Settings → Apps → Repositories*.
 

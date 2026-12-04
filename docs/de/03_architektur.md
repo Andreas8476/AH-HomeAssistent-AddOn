@@ -51,6 +51,8 @@ flowchart LR
       api.py  coordinator.py  entity.py  config_flow.py  link.py
       sensor.py  binary_sensor.py  number.py  switch.py
       time.py  select.py  button.py
+      dashboard.py  dashboard_views.py              # Dashboard "ASKOHEAT+" (seit v0.16.0)
+      images/boiler-sensors.png  boiler-meter.png   # Andreas' Originalbilder fürs Dashboard
       translations/{de,en}.json
       brand/                                        # ASKOMA-Logo (icon/logo, HA 2026.3+ Konvention)
   docs/                                             # Dokumentation, nicht Teil der HACS-Installation
@@ -58,12 +60,9 @@ flowchart LR
     en/                                             # englische Übersetzung
     product_pics/                                   # Produkt-/Screenshot-Bilder für README/Doku
   dashboard/
-    generate_dashboard.py                           # erzeugt das Dashboard pro Gerät
-    askoheat_plus_dashboard.yaml                    # generiert, YAML-Mode Lovelace-Dashboard
-    images/boiler-sensors.png  boiler-meter.png     # Andreas' Originalbilder
+    preview.py                                      # Screenshots des Dashboards (Entwicklung)
 
 /homeassistant/custom_components/askoheat_plus       # Symlink -> ../askoheat_plus/custom_components/askoheat_plus
-/homeassistant/www/askoheat_plus                     # ECHTE Kopie der Bilder (kein Symlink möglich, siehe 11_dashboard.md)
 ```
 
 > [!NOTE]
@@ -76,12 +75,11 @@ flowchart LR
 > eingehängt. Kein Datei-Duplikat, eine Quelle der Wahrheit. Git wird nur im
 > Ordner `/homeassistant/askoheat_plus/` initialisiert.
 
-> [!WARNING]
-> **Ausnahme Dashboard-Bilder:** Für `www/askoheat_plus` funktioniert derselbe
-> Symlink-Trick **nicht** — Home Assistants `/local/`-Datei-Server folgt keinen
-> Symlinks, die aus `www/` herauszeigen (Sicherheitsmaßnahme). Die Bilder
-> liegen dort deshalb als echte, manuell synchronisierte Kopie. Details:
-> [11_dashboard.md](11_dashboard.md).
+> [!NOTE]
+> **Dashboard-Bilder:** liegen seit v0.16.0 im Integrationsordner
+> (`images/`) und werden von der Integration unter `/askoheat_plus_static/`
+> ausgeliefert. Die frühere Kopie unter `www/askoheat_plus/` ist nicht mehr nötig.
+> Details: [11_dashboard.md](11_dashboard.md).
 
 ## Modul-Verantwortlichkeiten
 

@@ -1,39 +1,18 @@
-#!/usr/bin/env python3
-"""Erzeugt askoheat_plus_dashboard.yaml aus den aktuell in Home Assistant
-eingerichteten ASKOHEAT+-Geräten.
+"""Aufbau des ASKOHEAT+-Dashboards (reine Daten, keine Home-Assistant-Imports).
 
-Warum es das gibt: die picture-elements-Karten des Dashboards brauchen
-konkrete Entity-IDs, die vom Artikelnamen des jeweiligen Geräts abhängen und
-erst nach dem Einrichten bekannt sind — generisch in reinem Lovelace-YAML
-lässt sich das nicht templaten. Statt das Dashboard bei jedem Hinzufügen,
-Entfernen oder Umbenennen eines Geräts von Hand zu pflegen, leitet dieses
-Skript eine Dashboard-Ansicht pro eingerichtetem ASKOHEAT+-Gerät direkt aus
-Home Assistants eigener Entity-Registry ab.
+Erzeugt die Lovelace-Konfiguration mit einer Sections-Ansicht pro
+eingerichtetem ASKOHEAT+-Gerät. Wird von dashboard.py zur Laufzeit aufgerufen,
+sodass das Dashboard ohne Skript, YAML-Datei oder Neustart immer zu den
+aktuell eingerichteten Geräten passt (bis v0.15.x: dashboard/generate_dashboard.py).
 
-Verwendung (auf dem HA-Host):
-    python3 /homeassistant/askoheat_plus/dashboard/generate_dashboard.py
-
-Danach: `ha core check` && `ha core restart`, um das Ergebnis zu sehen.
-Gefahrlos jederzeit erneut ausführbar, wenn ein ASKOHEAT+-Gerät hinzugefügt,
-entfernt oder umbenannt wird — es erzeugt die Datei jedes Mal komplett neu
-aus dem aktuellen Registry-Stand, nichts wird von Hand zusammengeführt.
+Ein Gerät ist ein Dict {"title", "host", "entities"}; "entities" bildet den
+unique_id-Suffix (z. B. "temperature_sensor_0") auf die aktuelle entity_id ab.
 """
 
 from __future__ import annotations
 
-import json
 import re
-import textwrap
 import unicodedata
-from pathlib import Path
-
-import yaml
-
-CONFIG_ENTRIES_PATH = Path("/homeassistant/.storage/core.config_entries")
-ENTITY_REGISTRY_PATH = Path("/homeassistant/.storage/core.entity_registry")
-OUTPUT_PATH = Path(__file__).parent / "askoheat_plus_dashboard.yaml"
-
-DOMAIN = "askoheat_plus"
 
 # (unique_id-Suffix, Label-Präfix, top%, left%, Hintergrundfarbe) für das
 # Heizstab-/Wendel-Bild. Layout nach Andreas' Skizze (Pfeile auf Screenshot):
@@ -122,41 +101,6 @@ def slugify(text: str) -> str:
     text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
     text = re.sub(r"[^a-zA-Z0-9]+", "-", text).strip("-").lower()
     return text or "device"
-
-
-def load_devices() -> list[dict]:
-    """Ein Dict pro ASKOHEAT+-Config-Entry liefern: {entry_id, title, entities}."""
-    config_entries = json.loads(CONFIG_ENTRIES_PATH.read_text())
-    entity_registry = json.loads(ENTITY_REGISTRY_PATH.read_text())
-
-    askoheat_entries = [
-        e for e in config_entries["data"]["entries"] if e.get("domain") == DOMAIN
-    ]
-
-    devices = []
-    for entry in askoheat_entries:
-        entities_by_suffix: dict[str, str] = {}
-        for ent in entity_registry["data"]["entities"]:
-            if ent.get("config_entry_id") != entry["entry_id"]:
-                continue
-            unique_id = ent.get("unique_id") or ""
-            if "_" not in unique_id:
-                continue
-            # unique_id = f"{device_id}_{key}", device_id selbst kann
-            # Doppelpunkte enthalten (MAC-artig), aber nie Unterstriche —
-            # daher einmalig von links am ersten "_" nach der MAC-artigen ID trennen.
-            suffix = unique_id.split("_", 1)[1] if "_" in unique_id else None
-            if suffix:
-                entities_by_suffix[suffix] = ent["entity_id"]
-        devices.append(
-            {
-                "entry_id": entry["entry_id"],
-                "title": entry.get("title") or "ASKOHEAT+",
-                "entities": entities_by_suffix,
-                "host": entry.get("data", {}).get("host"),
-            }
-        )
-    return devices
 
 
 # Auf schmalen Bildschirmen (Smartphone) sind die beschrifteten Bilder kaum
@@ -254,7 +198,7 @@ def _desktop_only(card: dict) -> dict:
     return card
 
 
-def build_view(device: dict) -> dict:
+def build_view(device: dict, image_base: str) -> dict:
     """Eine Sections-Ansicht pro Gerät: Spalten stapeln sich auf dem Smartphone von selbst."""
     ents = device["entities"]
     title = device["title"]
@@ -344,11 +288,11 @@ def build_view(device: dict) -> dict:
     images: list[dict] = [
         _desktop_only({"type": "heading", "heading": "Temperaturen & Leistung",
                        "heading_style": "subtitle", "icon": "mdi:thermometer"}),
-        _desktop_only({"type": "picture-elements", "image": "/local/askoheat_plus/boiler-sensors.png",
+        _desktop_only({"type": "picture-elements", "image": f"{image_base}/boiler-sensors.png",
                        "elements": sensor_elements}),
         _desktop_only({"type": "heading", "heading": "Einspeisewert & Leistungsvorgabe am Zählerschrank",
                        "heading_style": "subtitle", "icon": "mdi:meter-electric"}),
-        _desktop_only({"type": "picture-elements", "image": "/local/askoheat_plus/boiler-meter.png",
+        _desktop_only({"type": "picture-elements", "image": f"{image_base}/boiler-meter.png",
                        "elements": meter_elements}),
     ]
 
@@ -365,62 +309,18 @@ def build_view(device: dict) -> dict:
             "type": "sections", "max_columns": 3, "sections": sections}
 
 
-def _str_presenter(dumper: yaml.Dumper, data: str):
-    """Mehrzeilige Texte (Markdown) als lesbaren Block-Text (|) statt mit Escapes ausgeben."""
-    if "\n" in data:
-        return dumper.represent_scalar("tag:yaml.org,2002:str", data, style="|")
-    return dumper.represent_scalar("tag:yaml.org,2002:str", data)
-
-
-class _Dumper(yaml.SafeDumper):
-    def ignore_aliases(self, data) -> bool:  # keine &/* Anker (siehe Kopfkommentar)
-        return True
-
-
-_Dumper.add_representer(str, _str_presenter)
-
-
-def render_view(device: dict) -> str:
-    text = yaml.dump([build_view(device)], Dumper=_Dumper, allow_unicode=True,
-                     sort_keys=False, width=1000, default_flow_style=False)
-    return textwrap.indent(text, "  ")
-
-
-def main() -> None:
-    devices = load_devices()
-    if not devices:
-        raise SystemExit(
-            "Keine ASKOHEAT+-Config-Entries in core.config_entries gefunden - "
-            "zuerst mindestens ein Gerät einrichten."
-        )
-
-    header = """# ASKOHEAT+ Dashboard — automatisch generiert, nicht von Hand bearbeiten
-#
-# Erzeugt von dashboard/generate_dashboard.py aus den aktuell in dieser
-# Home-Assistant-Instanz eingerichteten ASKOHEAT+-Geräten. Nach dem
-# Hinzufügen/Entfernen/Umbenennen eines Geräts erneut ausführen, dann
-# `ha core restart`.
-#
-# Positionen (top/left in %) sind ein Startpunkt, keine Präzisionsmessung -
-# per Drag & Drop im Lovelace-UI-Editor anpassbar.
-# Details: docs/de/11_dashboard.md
-#
-# Hinweis: bewusst OHNE YAML-Anker/Merge-Keys (&/*/<<) geschrieben - Home
-# Assistants eigener YAML-Loader (annotatedyaml) protokolliert bei
-# "<<: *anchor" plus Geschwister-Keys in derselben Zuordnung "duplicate key"-
-# Warnungen statt sauber zu mergen, daher ist jeder style-Block vollständig
-# ausgeschrieben.
-
-title: ASKOHEAT+
-views:
-"""
-
-    views = "".join(render_view(d) for d in devices)
-    OUTPUT_PATH.write_text(header + views + "\n")
-    print(f"Wrote {OUTPUT_PATH} with {len(devices)} device view(s):")
-    for d in devices:
-        print(f"  - {d['title']} ({len(d['entities'])} entities found)")
-
-
-if __name__ == "__main__":
-    main()
+def build_dashboard(devices: list[dict], image_base: str) -> dict:
+    """Komplette Lovelace-Konfiguration für alle Geräte."""
+    views = []
+    used_paths: set[str] = set()
+    for device in devices:
+        view = build_view(device, image_base)
+        # Zwei Geräte mit gleichem Namen dürfen nicht denselben Pfad bekommen.
+        path, n = view["path"], 2
+        while path in used_paths:
+            path = f"{view['path']}-{n}"
+            n += 1
+        view["path"] = path
+        used_paths.add(path)
+        views.append(view)
+    return {"title": "ASKOHEAT+", "views": views}

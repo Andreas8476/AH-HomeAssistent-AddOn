@@ -10,6 +10,11 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .api import AskoheatApiClient
 from .const import DEFAULT_PORT, DEFAULT_SCAN_INTERVAL
 from .coordinator import AskoheatDataUpdateCoordinator
+from .dashboard import (
+    async_refresh_dashboard,
+    async_remove_dashboard_if_unused,
+    async_setup_dashboard,
+)
 from .link import async_setup_links
 
 PLATFORMS: list[Platform] = [
@@ -44,6 +49,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: AskoheatConfigEntry) -> 
     await async_setup_links(hass, entry, coordinator)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
+    # Dashboard "ASKOHEAT+" in der Seitenleiste (seit v0.16.0 von der
+    # Integration selbst bereitgestellt, siehe dashboard.py).
+    await async_setup_dashboard(hass)
+
     return True
 
 
@@ -54,4 +63,12 @@ async def _async_update_listener(hass: HomeAssistant, entry: AskoheatConfigEntry
 
 async def async_unload_entry(hass: HomeAssistant, entry: AskoheatConfigEntry) -> bool:
     """Einen ASKOHEAT+-Config-Entry entladen."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        async_refresh_dashboard(hass)
+    return unloaded
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: AskoheatConfigEntry) -> None:
+    """Gerät gelöscht: Dashboard entfernen, falls es das letzte war."""
+    async_remove_dashboard_if_unused(hass, entry.entry_id)
