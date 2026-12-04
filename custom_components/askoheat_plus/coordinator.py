@@ -55,6 +55,9 @@ class AskoheatDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         self.client = client
         self.secondary = AskoheatSecondaryData()
+        # Steuer-Number-Entities (number.py) nach Key, für den Energiemanager-
+        # Heartbeat beim Start (async_ensure_energy_manager_heartbeat).
+        self.control_numbers: dict[str, Any] = {}
         self._secondary_fetched = False
         # Zeitpunkt des letzten erfolgreichen Polls, für die "Herzschlag"-
         # Anzeige im Dashboard. last_updated von normalen Sensoren eignet sich

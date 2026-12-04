@@ -6,6 +6,10 @@ Change log for this project. Separate from the overall HA setup's global
 `/homeassistant/docs/changelog.md` (which only briefly points to this
 project).
 
+## v0.16.1
+
+- **v0.16.1 (2026-12-04):** The energy-manager heartbeat now survives restarts and reloads (RestoreEntity). Previously, after a restart without a linked source, HA sent nothing, the device dropped to "not connected" and switched off after 70 s. Fallback without a stored value: heater step with the device's current value (else 0).
+
 ## 2026-09-25 — Phase 1: reading (initial build)
 
 - Project created: `custom_components/askoheat_plus/` as a self-contained,

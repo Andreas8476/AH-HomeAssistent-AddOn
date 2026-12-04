@@ -12,6 +12,19 @@ Ausführlichere, erzählende Projekt-Historie (inkl. Begründungen/Entscheidunge
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-04
+
+### Behoben
+
+- **Energiemanager: nach Neustart wurde nichts mehr an den ASKOHEAT+
+  gesendet.** Der zuletzt gesetzte Wert lebte nur im Speicher; nach jedem
+  Neustart oder Neuladen des Eintrags (auch beim Wechsel der Betriebsart) lief
+  ohne verknüpfte Quelle kein Heartbeat mehr. Das Gerät zeigte
+  `HTTP PUT JSON not connected` und schaltete nach 70 s ab.
+  Jetzt wird der Wert über Neustarts gemerkt und der Heartbeat beim Start
+  sofort fortgesetzt. Kennt HA noch keinen Wert, wird die Heizstufe mit dem
+  aktuell am Gerät gültigen Wert (sonst 0) gesendet.
+
 ## [0.16.0] - 2026-12-04
 
 ### Behoben

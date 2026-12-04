@@ -20,6 +20,8 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
+from homeassistant.util import dt as dt_util
 
 from . import AskoheatConfigEntry
 from .api import AskoheatApiError, extract_number, get_path
@@ -108,7 +110,23 @@ NUMBER_DESCRIPTIONS: tuple[AskoheatNumberEntityDescription, ...] = (
 )
 
 
-class AskoheatNumber(AskoheatEntity, NumberEntity):
+# Number, deren Wert als Rückfall-Heartbeat gesendet wird, wenn HA im
+# Energiemanager-Modus startet und noch keinen Wert kennt (siehe
+# async_ensure_energy_manager_heartbeat).
+HEARTBEAT_FALLBACK_KEY = "heater_step_target"
+
+
+@dataclass
+class AskoheatNumberExtraStoredData(ExtraStoredData):
+    """Zuletzt von HA gesetzter Wert, über Neustarts/Neuladen hinweg gemerkt."""
+
+    last_set_value: float | None
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"last_set_value": self.last_set_value}
+
+
+class AskoheatNumber(AskoheatEntity, NumberEntity, RestoreEntity):
     """Ein setzbarer ASKOHEAT+-Wert, geschrieben per HTTP PUT JSON (Rückfall: Inline-Command).
 
     Das Gerät setzt diese Werte von sich aus ~60s nach dem letzten Schreiben
@@ -131,6 +149,43 @@ class AskoheatNumber(AskoheatEntity, NumberEntity):
         super().__init__(coordinator, description)
         self._last_set_value: float | None = None
         self._unsub_keepalive: Callable[[], None] | None = None
+
+    @property
+    def extra_restore_state_data(self) -> AskoheatNumberExtraStoredData:
+        return AskoheatNumberExtraStoredData(self._last_set_value)
+
+    @property
+    def heartbeat_active(self) -> bool:
+        return self._unsub_keepalive is not None
+
+    async def async_added_to_hass(self) -> None:
+        """Registrieren und im Energiemanager-Modus den Heartbeat fortsetzen.
+
+        Ohne das ging der Heartbeat bei jedem Neustart und jedem Neuladen des
+        Eintrags (z.B. Wechsel der Betriebsart) verloren: _last_set_value lebt
+        nur im Speicher, und ohne verknüpfte Quelle setzt danach niemand einen
+        Wert -> Gerät "HTTP PUT JSON not connected", Heizung aus nach 70 s.
+        """
+        await super().async_added_to_hass()
+        self.coordinator.control_numbers[self.entity_description.key] = self
+        if self._control_mode() != CONTROL_MODE_ENERGY_MANAGER:
+            return
+        extra = await self.async_get_last_extra_data()
+        value = extract_number(extra.as_dict().get("last_set_value")) if extra else None
+        if value is not None:
+            await self.async_resume_heartbeat(value)
+
+    async def async_resume_heartbeat(self, value: float) -> None:
+        """Wert übernehmen, sofort senden und den Keep-Alive starten (ohne Fehler zu werfen)."""
+        self._last_set_value = value
+        self.async_write_ha_state()
+        _LOGGER.info(
+            "Energiemanager: Heartbeat für %s mit Wert %s aufgenommen",
+            self.entity_description.key,
+            value,
+        )
+        self._start_keepalive()
+        await self._async_keepalive_tick(dt_util.utcnow())
 
     @property
     def native_value(self) -> Any:
@@ -224,7 +279,36 @@ class AskoheatNumber(AskoheatEntity, NumberEntity):
 
     async def async_will_remove_from_hass(self) -> None:
         self._stop_keepalive()
+        if self.coordinator.control_numbers.get(self.entity_description.key) is self:
+            del self.coordinator.control_numbers[self.entity_description.key]
         await super().async_will_remove_from_hass()
+
+
+async def async_ensure_energy_manager_heartbeat(
+    coordinator: AskoheatDataUpdateCoordinator,
+) -> None:
+    """Im Energiemanager-Modus sicherstellen, dass mindestens ein Heartbeat läuft.
+
+    Aufgerufen nach dem Setup der Plattformen und Verknüpfungen. Läuft danach
+    noch kein Keep-Alive (kein gemerkter Wert, keine Quelle), wird die
+    Heizstufe mit dem aktuell am Gerät gültigen Wert (sonst 0) gesendet. Das
+    entspricht dem, was das Gerät ohnehin tun würde (Heizung aus), hält aber
+    die Verbindung, statt nach 70 s in den Kommunikations-Timeout zu laufen.
+    """
+    if get_control_mode(coordinator.config_entry.options) != CONTROL_MODE_ENERGY_MANAGER:
+        return
+    numbers = coordinator.control_numbers
+    if any(number.heartbeat_active for number in numbers.values()):
+        return
+    fallback = numbers.get(HEARTBEAT_FALLBACK_KEY)
+    if fallback is None:
+        return
+    current = None
+    if coordinator.data:
+        current = extract_number(
+            get_path(coordinator.data, fallback.entity_description.value_path)
+        )
+    await fallback.async_resume_heartbeat(current or 0)
 
 
 @dataclass(frozen=True, kw_only=True)

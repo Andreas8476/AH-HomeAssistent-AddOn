@@ -47,6 +47,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: AskoheatConfigEntry) -> 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     await async_setup_links(hass, entry, coordinator)
+    # Energiemanager: Heartbeat nach Neustart/Neuladen sofort wieder aufnehmen.
+    # Lokaler Import: number.py importiert AskoheatConfigEntry aus diesem Modul.
+    from .number import async_ensure_energy_manager_heartbeat  # noqa: PLC0415
+
+    await async_ensure_energy_manager_heartbeat(coordinator)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
     # Dashboard "ASKOHEAT+" in der Seitenleiste (seit v0.16.0 von der
