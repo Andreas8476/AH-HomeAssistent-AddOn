@@ -6,10 +6,6 @@
 `/homeassistant/docs/changelog.md` des Gesamt-HA-Setups (der dort verweist nur
 kurz auf dieses Projekt).
 
-## v0.16.1
-
-- **v0.16.1 (2026-12-04):** Energiemanager-Heartbeat überlebt jetzt Neustart und Neuladen (RestoreEntity). Vorher sendete HA nach einem Neustart ohne verknüpfte Quelle nichts mehr, das Gerät fiel auf "not connected" und schaltete nach 70 s ab. Rückfall ohne gemerkten Wert: Heizstufe mit aktuellem Gerätewert (sonst 0).
-
 ## 2026-09-25 — Phase 1: Lesen (Erststellung)
 
 - Projekt angelegt: `custom_components/askoheat_plus/` als eigenständiges,
@@ -685,3 +681,7 @@ Doku auf den Marketplace umgestellt (v0.15.2).
   angelegte Dashboard für ein fremdes (Warnung im Log) → Setup per
   `asyncio.Lock` serialisiert.
 - Andreas' System: `lovelace:`-Block aus `configuration.yaml` entfernt.
+
+## v0.16.1
+
+- **v0.16.1 (2026-12-04):** Energiemanager-Heartbeat überlebt jetzt Neustart und Neuladen (RestoreEntity). Vorher sendete HA nach einem Neustart ohne verknüpfte Quelle nichts mehr, das Gerät fiel auf "not connected" und schaltete nach 70 s ab. Rückfall ohne gemerkten Wert: Heizstufe mit aktuellem Gerätewert (sonst 0).
